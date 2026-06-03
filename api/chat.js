@@ -3,7 +3,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ reply: "Method not allowed" });
   }
 
-  const { message } = req.body;
+  const { message, image } = req.body;
+
+  // Obsługa zdjęcia – zwracamy komunikat, nie analizujemy obrazu
+  if (image) {
+    return res.status(200).json({ reply: "📸 Otrzymałem Twoje zdjęcie. (Model tekstowy nie analizuje obrazów, ale zostało ono zapisane w konwersacji jako dowód.)" });
+  }
 
   if (!message || typeof message !== "string") {
     return res.status(400).json({ reply: "Brak wiadomości" });
@@ -12,7 +17,7 @@ export default async function handler(req, res) {
   try {
     const GROQ_API_KEY = process.env.GROQ_API_KEY;
     if (!GROQ_API_KEY) {
-      throw new Error("Brak klucza GROQ_API_KEY w zmiennych środowiskowych");
+      throw new Error("Brak klucza GROQ_API_KEY");
     }
 
     const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
