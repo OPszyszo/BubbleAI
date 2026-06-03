@@ -22,7 +22,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "qwen/qwen3-32b",   // nowy model
+        model: "meta-llama/llama-4-scout-17b-16e-instruct",
         messages: [
           {
             role: "system",
@@ -30,10 +30,9 @@ export default async function handler(req, res) {
           },
           { role: "user", content: message },
         ],
-        temperature: 0.6,
-        max_tokens: 4096,
-        top_p: 0.95,
-        // stream: false (domyślnie)
+        temperature: 1,
+        max_completion_tokens: 1024,
+        top_p: 1,
       }),
     });
 
