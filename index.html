@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bubble AI 3.4</title>
+
 <style>
 :root {
   --bg: #0a0a14;
@@ -17,7 +18,9 @@
   --accent2: #8064d8;
   --danger: #ff7777;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -26,9 +29,15 @@ body {
   height: 100dvh;
   overflow: hidden;
 }
+
 button, textarea, input { font: inherit; }
 button { cursor: pointer; }
-.app { display: flex; height: 100dvh; }
+
+.app {
+  display: flex;
+  height: 100dvh;
+}
+
 .sidebar {
   width: 270px;
   background: #0d0d19;
@@ -38,6 +47,7 @@ button { cursor: pointer; }
   padding: 18px;
   flex-shrink: 0;
 }
+
 .brand {
   display: flex;
   align-items: center;
@@ -46,16 +56,21 @@ button { cursor: pointer; }
   font-weight: 800;
   margin-bottom: 25px;
 }
-.logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+
+.logo, .welcome-logo {
   display: grid;
   place-items: center;
   background: var(--accent);
   color: #171126;
   font-weight: 900;
 }
+
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
 .new-chat {
   width: 100%;
   padding: 12px;
@@ -65,7 +80,11 @@ button { cursor: pointer; }
   border-radius: 10px;
   text-align: left;
 }
-.new-chat:hover, .history-item:hover { background: #222238; }
+
+.new-chat:hover, .history-item:hover {
+  background: #222238;
+}
+
 .history-title {
   color: var(--muted);
   font-size: 12px;
@@ -73,10 +92,12 @@ button { cursor: pointer; }
   text-transform: uppercase;
   letter-spacing: 1px;
 }
+
 .history {
   overflow-y: auto;
   flex: 1;
 }
+
 .history-item {
   padding: 10px;
   border-radius: 8px;
@@ -88,17 +109,24 @@ button { cursor: pointer; }
   text-overflow: ellipsis;
   margin-bottom: 4px;
 }
-.history-item.active { background: #242238; color: white; }
+
+.history-item.active {
+  background: #242238;
+  color: white;
+}
+
 .sidebar-bottom {
   border-top: 1px solid var(--border);
   padding-top: 15px;
   margin-top: 15px;
 }
+
 .key-label {
   font-size: 12px;
   color: var(--muted);
   margin-bottom: 8px;
 }
+
 .key-input {
   width: 100%;
   background: var(--panel2);
@@ -109,18 +137,24 @@ button { cursor: pointer; }
   outline: none;
   font-size: 12px;
 }
-.key-input:focus { border-color: var(--accent); }
+
+.key-input:focus {
+  border-color: var(--accent);
+}
+
 .key-status {
   color: var(--muted);
   font-size: 11px;
   margin-top: 7px;
 }
+
 .main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
+
 .topbar {
   height: 62px;
   display: flex;
@@ -128,8 +162,11 @@ button { cursor: pointer; }
   padding: 0 24px;
   border-bottom: 1px solid var(--border);
   gap: 12px;
+  flex-shrink: 0;
 }
+
 .model-name { font-weight: 700; }
+
 .model-version {
   color: var(--muted);
   font-size: 12px;
@@ -137,40 +174,50 @@ button { cursor: pointer; }
   padding: 5px 8px;
   border-radius: 6px;
 }
+
 .mobile-menu { display: none; }
+
 .chat {
   flex: 1;
   overflow-y: auto;
   padding: 35px 20px 25px;
 }
+
 .messages {
   max-width: 820px;
   margin: auto;
 }
+
 .welcome {
   text-align: center;
   padding-top: 13vh;
 }
+
 .welcome-logo {
   width: 65px;
   height: 65px;
   margin: auto auto 20px;
   border-radius: 20px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: #171126;
   font-size: 30px;
-  font-weight: 900;
 }
-.welcome h1 { font-size: 30px; margin: 0 0 10px; }
-.welcome p { color: var(--muted); font-size: 14px; }
+
+.welcome h1 {
+  font-size: 30px;
+  margin: 0 0 10px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .message {
   display: flex;
   gap: 13px;
   margin-bottom: 27px;
   align-items: flex-start;
 }
+
 .avatar {
   width: 31px;
   height: 31px;
@@ -182,10 +229,12 @@ button { cursor: pointer; }
   font-size: 13px;
   font-weight: 700;
 }
+
 .message.user .avatar {
   background: #3a3158;
   color: #d7c8ff;
 }
+
 .message-content {
   min-width: 0;
   flex: 1;
@@ -193,8 +242,10 @@ button { cursor: pointer; }
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+
 .message-content p { margin: 0 0 10px; }
 .message-content p:last-child { margin-bottom: 0; }
+
 .message-content pre {
   position: relative;
   background: #090912;
@@ -204,15 +255,18 @@ button { cursor: pointer; }
   overflow-x: auto;
   margin: 12px 0;
 }
+
 .message-content code {
   font-family: Consolas, monospace;
   font-size: 13px;
 }
+
 .message-content :not(pre) > code {
   background: #242238;
   padding: 2px 5px;
   border-radius: 4px;
 }
+
 .code-actions {
   position: absolute;
   top: 8px;
@@ -220,6 +274,7 @@ button { cursor: pointer; }
   display: flex;
   gap: 5px;
 }
+
 .code-actions button {
   background: #242238;
   border: 1px solid var(--border);
@@ -227,13 +282,17 @@ button { cursor: pointer; }
   border-radius: 6px;
   padding: 5px 8px;
   font-size: 11px;
-  opacity: .7;
+  opacity: .8;
 }
-pre:hover .code-actions button { opacity: 1; }
+
+.code-actions button:hover { opacity: 1; }
+
 .composer-wrap {
   padding: 15px 20px 22px;
   background: var(--bg);
+  flex-shrink: 0;
 }
+
 .composer {
   max-width: 820px;
   margin: auto;
@@ -242,7 +301,11 @@ pre:hover .code-actions button { opacity: 1; }
   border-radius: 14px;
   padding: 12px;
 }
-.composer:focus-within { border-color: #64518f; }
+
+.composer:focus-within {
+  border-color: #64518f;
+}
+
 #prompt {
   width: 100%;
   min-height: 48px;
@@ -256,19 +319,28 @@ pre:hover .code-actions button { opacity: 1; }
   line-height: 1.5;
   padding: 5px;
 }
+
 #prompt::placeholder { color: #77778e; }
+
+#prompt:disabled {
+  opacity: .6;
+}
+
 .composer-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 5px 3px 0;
 }
+
 .counter {
   color: var(--muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
+
 .counter.warning { color: var(--danger); }
+
 .send-btn {
   border: none;
   background: var(--accent);
@@ -278,30 +350,44 @@ pre:hover .code-actions button { opacity: 1; }
   padding: 9px 17px;
   font-size: 12px;
 }
+
 .send-btn:hover { background: #b9a5ff; }
+
 .send-btn.stop {
   background: #ff7777;
   color: #250909;
 }
+
 .footer-note {
   text-align: center;
   color: #66667d;
   font-size: 10px;
   margin-top: 9px;
 }
+
 .working { color: var(--muted); }
+
 .dots span {
   animation: blink 1.2s infinite;
   opacity: .2;
 }
+
 .dots span:nth-child(2) { animation-delay: .2s; }
 .dots span:nth-child(3) { animation-delay: .4s; }
+
 @keyframes blink {
   0%, 80%, 100% { opacity: .2; }
   40% { opacity: 1; }
 }
+
 .error { color: var(--danger); }
-.empty { color: var(--muted); font-size: 13px; padding: 10px; }
+
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 10px;
+}
+
 .editor-overlay {
   position: fixed;
   inset: 0;
@@ -312,6 +398,7 @@ pre:hover .code-actions button { opacity: 1; }
   justify-content: center;
   padding: 20px;
 }
+
 .editor {
   width: min(750px, 100%);
   background: var(--panel);
@@ -319,6 +406,7 @@ pre:hover .code-actions button { opacity: 1; }
   border-radius: 13px;
   padding: 16px;
 }
+
 .editor textarea {
   width: 100%;
   height: 300px;
@@ -331,12 +419,14 @@ pre:hover .code-actions button { opacity: 1; }
   font-family: Consolas, monospace;
   outline: none;
 }
+
 .editor-buttons {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 10px;
 }
+
 .editor-buttons button {
   border: 1px solid var(--border);
   background: var(--panel2);
@@ -344,6 +434,7 @@ pre:hover .code-actions button { opacity: 1; }
   border-radius: 7px;
   padding: 8px 13px;
 }
+
 @media(max-width:700px) {
   .sidebar {
     position: fixed;
@@ -353,6 +444,7 @@ pre:hover .code-actions button { opacity: 1; }
     left: -280px;
     transition: left .2s;
   }
+
   .sidebar.open { left: 0; }
   .mobile-menu { display: block; }
   .topbar { padding: 0 15px; }
@@ -362,9 +454,10 @@ pre:hover .code-actions button { opacity: 1; }
 }
 </style>
 </head>
-<body>
 
+<body>
 <div class="app">
+
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="logo">B</div>
@@ -378,8 +471,13 @@ pre:hover .code-actions button { opacity: 1; }
 
     <div class="sidebar-bottom">
       <div class="key-label">Custom Groq API Key</div>
-      <input class="key-input" id="apiKey" type="password"
-        placeholder="Paste your API key...">
+      <input
+        class="key-input"
+        id="apiKey"
+        type="password"
+        placeholder="Paste your API key..."
+        autocomplete="off"
+      >
       <div class="key-status" id="keyStatus">
         Using default Bubble API
       </div>
@@ -405,14 +503,22 @@ pre:hover .code-actions button { opacity: 1; }
 
     <div class="composer-wrap">
       <div class="composer">
-        <textarea id="prompt" maxlength="350"
-          placeholder="Message Bubble AI..." rows="1"></textarea>
+        <textarea
+          id="prompt"
+          maxlength="350"
+          placeholder="Message Bubble AI..."
+          rows="1"
+        ></textarea>
+
         <div class="composer-bottom">
           <span class="counter" id="counter">0/350 characters</span>
           <button class="send-btn" id="sendBtn">Send ↑</button>
         </div>
       </div>
-      <div class="footer-note">Bubble AI 3.4 can make mistakes. Check important information.</div>
+
+      <div class="footer-note">
+        Bubble AI 3.4 can make mistakes. Check important information.
+      </div>
     </div>
   </main>
 </div>
@@ -421,6 +527,7 @@ pre:hover .code-actions button { opacity: 1; }
   <div class="editor">
     <h3>Edit code</h3>
     <textarea id="codeEditor" spellcheck="false"></textarea>
+
     <div class="editor-buttons">
       <button id="closeEditor">Cancel</button>
       <button id="copyEditor">Copy code</button>
@@ -429,9 +536,12 @@ pre:hover .code-actions button { opacity: 1; }
 </div>
 
 <script>
+"use strict";
+
 const MAX_LENGTH = 350;
 const HISTORY_KEY = "bubble_chats_v34";
 const API_KEY_STORAGE = "bubble_groq_key";
+
 const DAILY_LIMIT_MESSAGE =
   "Daily limit reached! If you wanna still use bubble, upload your own groq API key!";
 
@@ -443,6 +553,7 @@ const historyElement = document.getElementById("history");
 const chatElement = document.getElementById("chat");
 const apiKeyInput = document.getElementById("apiKey");
 const keyStatus = document.getElementById("keyStatus");
+const sidebar = document.getElementById("sidebar");
 
 let chats = loadChats();
 let currentChatId = null;
@@ -452,28 +563,37 @@ let currentAssistantElement = null;
 
 function loadChats() {
   try {
-    return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
+    return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
   }
 }
 
 function saveChats() {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(chats));
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(chats));
+  } catch (error) {
+    console.error("Could not save chat history:", error);
+  }
 }
 
 function createChat() {
   const chat = {
-    id: Date.now().toString(),
+    id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
     title: "New chat",
     messages: [],
     updated: Date.now()
   };
+
   chats.unshift(chat);
   currentChatId = chat.id;
+
   saveChats();
   renderHistory();
   renderMessages();
+
+  return chat;
 }
 
 function getCurrentChat() {
@@ -484,29 +604,38 @@ function renderHistory() {
   historyElement.innerHTML = "";
 
   if (!chats.length) {
-    historyElement.innerHTML = '<div class="empty">No conversations yet.</div>';
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No conversations yet.";
+    historyElement.appendChild(empty);
     return;
   }
 
   chats.forEach(chat => {
     const item = document.createElement("div");
+
     item.className = "history-item" +
       (chat.id === currentChatId ? " active" : "");
+
     item.textContent = chat.title || "New chat";
     item.title = chat.title || "New chat";
+
     item.onclick = () => {
       if (isGenerating) return;
+
       currentChatId = chat.id;
       renderHistory();
       renderMessages();
-      document.getElementById("sidebar").classList.remove("open");
+      sidebar.classList.remove("open");
     };
+
     historyElement.appendChild(item);
   });
 }
 
 function renderMessages() {
   messagesElement.innerHTML = "";
+
   const chat = getCurrentChat();
 
   if (!chat || !chat.messages.length) {
@@ -522,6 +651,7 @@ function renderMessages() {
   chat.messages.forEach(message => {
     addMessageElement(message.role, message.content);
   });
+
   scrollToBottom();
 }
 
@@ -547,11 +677,12 @@ function addMessageElement(role, content) {
 
   wrapper.append(avatar, body);
   messagesElement.appendChild(wrapper);
+
   return body;
 }
 
 function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, char => ({
+  return String(value).replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -570,8 +701,10 @@ function renderMarkdown(text) {
         language: language || "code",
         code: code.replace(/\n$/, "")
       }) - 1;
+
       return `%%CODE_${index}%%`;
-    });
+    }
+  );
 
   safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
   safe = safe.replace(/^### (.*)$/gm, "<h3>$1</h3>");
@@ -580,24 +713,43 @@ function renderMarkdown(text) {
   safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   safe = safe.replace(/\*(.*?)\*/g, "<em>$1</em>");
   safe = safe.replace(/~~(.*?)~~/g, "<del>$1</del>");
-  safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^ )]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  safe = safe.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^ )]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+  );
 
   safe = safe.split(/\n{2,}/).map(part => {
-    if (/^<(h[1-3]|ul|ol|pre)/.test(part) ||
-        /^%%CODE_\d+%%$/.test(part)) return part;
+    if (
+      /^<(h[1-3]|ul|ol|pre)/.test(part) ||
+      /^%%CODE_\d+%%$/.test(part)
+    ) {
+      return part;
+    }
+
     return "<p>" + part.replace(/\n/g, "<br>") + "</p>";
   }).join("");
 
   safe = safe.replace(/%%CODE_(\d+)%%/g, (_, index) => {
     const block = codeBlocks[Number(index)];
+
     return `<pre><div class="code-actions">
       <button type="button" data-action="edit">✎ Edit</button>
       <button type="button" data-action="copy">Copy</button>
-      </div><code>${block.code}</code></pre>`;
+      </div><code>${escapeHTML(block.code)}</code></pre>`;
   });
 
   return safe;
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (error) {
+    console.error("Clipboard error:", error);
+    return false;
+  }
 }
 
 function addCodeActions(container) {
@@ -606,10 +758,16 @@ function addCodeActions(container) {
     const editButton = pre.querySelector('[data-action="edit"]');
     const copyButton = pre.querySelector('[data-action="copy"]');
 
-    copyButton?.addEventListener("click", () => {
-      navigator.clipboard.writeText(code.textContent);
-      copyButton.textContent = "Copied!";
-      setTimeout(() => copyButton.textContent = "Copy", 1200);
+    if (!code) return;
+
+    copyButton?.addEventListener("click", async () => {
+      const success = await copyText(code.textContent);
+
+      copyButton.textContent = success ? "Copied!" : "Failed";
+
+      setTimeout(() => {
+        copyButton.textContent = "Copy";
+      }, 1200);
     });
 
     editButton?.addEventListener("click", () => {
@@ -625,12 +783,21 @@ document.getElementById("closeEditor").onclick = () => {
 
 document.getElementById("copyEditor").onclick = async () => {
   const code = document.getElementById("codeEditor").value;
-  await navigator.clipboard.writeText(code);
-  document.getElementById("copyEditor").textContent = "Copied!";
+  const button = document.getElementById("copyEditor");
+
+  const success = await copyText(code);
+  button.textContent = success ? "Copied!" : "Failed";
+
   setTimeout(() => {
-    document.getElementById("copyEditor").textContent = "Copy code";
+    button.textContent = "Copy code";
   }, 1200);
 };
+
+document.getElementById("editorOverlay").addEventListener("click", event => {
+  if (event.target.id === "editorOverlay") {
+    event.currentTarget.style.display = "none";
+  }
+});
 
 function scrollToBottom() {
   chatElement.scrollTop = chatElement.scrollHeight;
@@ -638,10 +805,13 @@ function scrollToBottom() {
 
 function updateCounter() {
   const length = promptInput.value.length;
+
   counter.textContent = `${length}/${MAX_LENGTH} characters`;
   counter.classList.toggle("warning", length >= MAX_LENGTH);
+
   promptInput.style.height = "auto";
-  promptInput.style.height = Math.min(promptInput.scrollHeight, 180) + "px";
+  promptInput.style.height =
+    Math.min(promptInput.scrollHeight, 180) + "px";
 }
 
 promptInput.addEventListener("input", updateCounter);
@@ -650,6 +820,7 @@ apiKeyInput.value = sessionStorage.getItem(API_KEY_STORAGE) || "";
 
 function updateKeyStatus() {
   const customKey = apiKeyInput.value.trim();
+
   keyStatus.textContent = customKey
     ? "Custom API key active for this session"
     : "Using default Bubble API";
@@ -657,8 +828,13 @@ function updateKeyStatus() {
 
 apiKeyInput.addEventListener("input", () => {
   const value = apiKeyInput.value.trim();
-  if (value) sessionStorage.setItem(API_KEY_STORAGE, value);
-  else sessionStorage.removeItem(API_KEY_STORAGE);
+
+  if (value) {
+    sessionStorage.setItem(API_KEY_STORAGE, value);
+  } else {
+    sessionStorage.removeItem(API_KEY_STORAGE);
+  }
+
   updateKeyStatus();
 });
 
@@ -666,6 +842,7 @@ updateKeyStatus();
 
 function setGenerating(value) {
   isGenerating = value;
+
   sendBtn.textContent = value ? "Stop ■" : "Send ↑";
   sendBtn.classList.toggle("stop", value);
   promptInput.disabled = value;
@@ -684,14 +861,24 @@ function showWorking() {
 
   messagesElement.appendChild(wrapper);
   scrollToBottom();
+
   return wrapper;
 }
 
 function stopGeneration() {
   if (activeController) {
     activeController.abort();
-    activeController = null;
   }
+}
+
+function getErrorMessage(errorData, status) {
+  return (
+    errorData?.error?.message ||
+    errorData?.message ||
+    (typeof errorData?.error === "string" ? errorData.error : "") ||
+    errorData?.code ||
+    `HTTP ${status}`
+  );
 }
 
 async function sendMessage() {
@@ -701,34 +888,56 @@ async function sendMessage() {
   }
 
   const message = promptInput.value.trim();
+
   if (!message || message.length > MAX_LENGTH) return;
 
-  if (!currentChatId) createChat();
+  if (!currentChatId) {
+    createChat();
+  }
 
   const chat = getCurrentChat();
-  chat.messages.push({ role: "user", content: message });
+
+  if (!chat) return;
+
+  chat.messages.push({
+    role: "user",
+    content: message
+  });
 
   if (chat.messages.length === 1) {
-    chat.title = message.slice(0, 35) + (message.length > 35 ? "..." : "");
+    chat.title = message.slice(0, 35) +
+      (message.length > 35 ? "..." : "");
   }
 
   chat.updated = Date.now();
+
   saveChats();
   renderHistory();
 
   messagesElement.querySelector(".welcome")?.remove();
+
   addMessageElement("user", message);
 
   promptInput.value = "";
   updateCounter();
+
   setGenerating(true);
 
   const working = showWorking();
+
   activeController = new AbortController();
 
   const customKey = sessionStorage.getItem(API_KEY_STORAGE);
-  const headers = { "Content-Type": "application/json" };
-  if (customKey) headers["x-groq-api-key"] = customKey;
+
+  const headers = {
+    "Content-Type": "application/json"
+  };
+
+  if (customKey) {
+    headers["x-groq-api-key"] = customKey;
+  }
+
+  let answer = "";
 
   try {
     const response = await fetch("/api/chat", {
@@ -743,93 +952,159 @@ async function sendMessage() {
       })
     });
 
+    // Handle HTTP errors before attempting to read the stream.
     if (!response.ok) {
       let errorData = {};
-      try { errorData = await response.json(); } catch {}
+
+      try {
+        errorData = await response.json();
+      } catch {
+        errorData = {};
+      }
 
       working.remove();
 
-      if (response.status === 429 ||
-          errorData.code === "GROQ_RATE_LIMIT" ||
-          errorData.code === "DAILY_LIMIT_REACHED") {
-        const limitText = customKey
-          ? "Your API provider rate limit has been reached. Try again later."
-          : DAILY_LIMIT_MESSAGE;
+      if (
+        response.status === 429 ||
+        errorData.code === "GROQ_RATE_LIMIT" ||
+        errorData.code === "DAILY_LIMIT_REACHED"
+      ) {
+        addMessageElement(
+          "assistant",
+          customKey
+            ? "Your API provider rate limit has been reached. Try again later."
+            : DAILY_LIMIT_MESSAGE
+        );
 
-        addMessageElement("assistant", limitText);
-      } else if (response.status === 401 || response.status === 403 ||
-                 errorData.code === "INVALID_API_KEY") {
-        addMessageElement("assistant",
-          "Invalid Groq API key. Please check your custom key.");
+      } else if (
+        response.status === 401 ||
+        response.status === 403 ||
+        errorData.code === "INVALID_API_KEY"
+      ) {
+        addMessageElement(
+          "assistant",
+          "Invalid Groq API key. Please check your custom key."
+        );
+
       } else {
-  const details =
-    errorData.error?.message ||
-    errorData.message ||
-    errorData.error ||
-    errorData.code ||
-    `HTTP ${response.status}`;
+        const details = getErrorMessage(
+          errorData,
+          response.status
+        );
 
-  addMessageElement(
-    "assistant",
-    `API Error (${response.status}): ${details}`
-  );
+        addMessageElement(
+          "assistant",
+          `API Error (${response.status}): ${details}`
+        );
 
-  console.error("Bubble API Error:", errorData);
-}
+        console.error("Bubble API Error:", errorData);
+      }
 
-    const contentType = response.headers.get("content-type") || "";
-    if (!response.body) throw new Error("No response stream.");
+      return;
+    }
+
+    if (!response.body) {
+      throw new Error("Server returned an empty response stream.");
+    }
+
+    working.remove();
 
     currentAssistantElement = addMessageElement("assistant", "");
-    working.remove();
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
+
     let buffer = "";
-    let answer = "";
+
+    function processSSELine(line) {
+      if (!line.startsWith("data:")) return;
+
+      const payload = line.slice(5).trim();
+
+      if (!payload || payload === "[DONE]") return;
+
+      const data = JSON.parse(payload);
+
+      if (data.error) {
+        throw new Error(
+          data.error.message || "Groq API error"
+        );
+      }
+
+      const delta =
+        data.choices?.[0]?.delta?.content || "";
+
+      if (delta) {
+        answer += delta;
+
+        currentAssistantElement.innerHTML =
+          renderMarkdown(answer);
+
+        addCodeActions(currentAssistantElement);
+        scrollToBottom();
+      }
+    }
 
     while (true) {
       const { value, done } = await reader.read();
+
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
+
       const lines = buffer.split("\n");
+
       buffer = lines.pop() || "";
 
       for (const line of lines) {
-        if (!line.startsWith("data:")) continue;
-
-        const payload = line.slice(5).trim();
-        if (!payload || payload === "[DONE]") continue;
+        if (!line.trim()) continue;
 
         try {
-          const data = JSON.parse(payload);
-          if (data.error) throw new Error(data.error.message || "API error");
-          const delta = data.choices?.[0]?.delta?.content || "";
-          if (delta) {
-            answer += delta;
-            currentAssistantElement.innerHTML = renderMarkdown(answer);
-            addCodeActions(currentAssistantElement);
-            scrollToBottom();
-          }
+          processSSELine(line);
         } catch (error) {
-          if (error.message !== "Unexpected end of JSON input") throw error;
+          if (error instanceof SyntaxError) {
+            console.warn("Invalid SSE JSON:", error);
+            continue;
+          }
+
+          throw error;
         }
       }
     }
 
+    buffer += decoder.decode();
+
+    if (buffer.trim()) {
+      try {
+        processSSELine(buffer);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        console.warn("Invalid final SSE data:", error);
+      }
+    }
+
     if (answer.trim()) {
-      chat.messages.push({ role: "assistant", content: answer });
-    } else {
       chat.messages.push({
         role: "assistant",
-        content: "I couldn't generate a response. Please try again."
+        content: answer
       });
-      currentAssistantElement.textContent =
+
+    } else {
+      const emptyMessage =
         "I couldn't generate a response. Please try again.";
+
+      chat.messages.push({
+        role: "assistant",
+        content: emptyMessage
+      });
+
+      if (currentAssistantElement) {
+        currentAssistantElement.textContent = emptyMessage;
+      }
     }
 
     chat.updated = Date.now();
+
     saveChats();
     renderHistory();
 
@@ -837,25 +1112,47 @@ async function sendMessage() {
     working.remove();
 
     if (error.name === "AbortError") {
-      if (currentAssistantElement) {
-        const partial = currentAssistantElement.textContent;
-        if (partial) {
-          chat.messages.push({
-            role: "assistant",
-            content: partial + "\n\n*Generation stopped.*"
-          });
-          saveChats();
+      if (answer.trim()) {
+        chat.messages.push({
+          role: "assistant",
+          content: answer + "\n\n*Generation stopped.*"
+        });
+
+        saveChats();
+
+        if (currentAssistantElement) {
+          currentAssistantElement.innerHTML =
+            renderMarkdown(answer + "\n\n*Generation stopped.*");
+
+          addCodeActions(currentAssistantElement);
         }
       }
+
       addMessageElement("assistant", "Generation stopped.");
+
     } else {
-      addMessageElement("assistant",
-        "Connection error. Please check your connection and try again.");
+      console.error("Bubble connection error:", error);
+
+      const errorMessage =
+        `Connection error: ${error.message || "Unknown error"}`;
+
+      if (answer.trim()) {
+        chat.messages.push({
+          role: "assistant",
+          content: answer
+        });
+        saveChats();
+      }
+
+      addMessageElement("assistant", errorMessage);
     }
+
   } finally {
     activeController = null;
     currentAssistantElement = null;
+
     setGenerating(false);
+
     promptInput.focus();
     scrollToBottom();
   }
@@ -871,15 +1168,19 @@ promptInput.addEventListener("keydown", event => {
 });
 
 document.getElementById("newChat").onclick = () => {
-  if (isGenerating) stopGeneration();
+  if (isGenerating) {
+    stopGeneration();
+  }
+
   createChat();
-  document.getElementById("sidebar").classList.remove("open");
+  sidebar.classList.remove("open");
 };
 
 document.getElementById("mobileMenu").onclick = () => {
-  document.getElementById("sidebar").classList.toggle("open");
+  sidebar.classList.toggle("open");
 };
 
+// Load the most recent conversation.
 if (chats.length) {
   currentChatId = chats[0].id;
   renderHistory();
