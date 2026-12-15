@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   }
 
   const model =
-    process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
   const body = req.body || {};
 
