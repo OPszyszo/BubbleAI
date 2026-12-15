@@ -16,27 +16,32 @@
   --muted:#9292aa;
   --accent:#a78bfa;
   --danger:#ff7777;
-  --green:#7ee0a3;
 }
 
 * { box-sizing:border-box; }
 
-body {
+html,body {
   margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-  height:100vh;
+  width:100%;
+  height:100%;
   overflow:hidden;
 }
 
-button,input,textarea { font:inherit; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
 
+button,input,textarea { font:inherit; }
 button { cursor:pointer; }
 
 .app {
   display:flex;
+  width:100%;
   height:100vh;
+  height:100dvh;
+  overflow:hidden;
 }
 
 /* SIDEBAR */
@@ -131,11 +136,7 @@ button { cursor:pointer; }
   font-size:13px;
 }
 
-.history-item:hover {
-  background:var(--panel2);
-  color:var(--text)!important;
-}
-
+.history-item:hover,
 .history-item.selected {
   background:var(--panel2);
   color:var(--text)!important;
@@ -163,9 +164,7 @@ button { cursor:pointer; }
   font-size:12px;
 }
 
-.key-input:focus {
-  border-color:var(--accent);
-}
+.key-input:focus { border-color:var(--accent); }
 
 .key-status {
   font-size:11px;
@@ -178,6 +177,8 @@ button { cursor:pointer; }
 .main {
   flex:1;
   min-width:0;
+  min-height:0;
+  height:100%;
   display:flex;
   flex-direction:column;
   position:relative;
@@ -216,20 +217,21 @@ button { cursor:pointer; }
   flex:1;
   min-height:0;
   display:none;
+  flex-direction:column;
+  overflow:hidden;
 }
 
-.view.active {
-  display:flex;
-  flex-direction:column;
-}
+.view.active { display:flex; }
 
 /* CHAT */
 
 .chat-area {
   flex:1;
+  min-height:0;
   overflow-y:auto;
   padding:30px 20px;
   scroll-behavior:smooth;
+  overscroll-behavior:contain;
 }
 
 .messages {
@@ -271,9 +273,7 @@ button { cursor:pointer; }
   font-weight:800;
 }
 
-.avatar.user {
-  background:#343449;
-}
+.avatar.user { background:#343449; }
 
 .avatar.assistant {
   background:var(--accent);
@@ -288,9 +288,7 @@ button { cursor:pointer; }
   overflow-wrap:anywhere;
 }
 
-.message-content p {
-  margin:0 0 12px;
-}
+.message-content p { margin:0 0 12px; }
 
 .message-content h1,
 .message-content h2,
@@ -300,13 +298,9 @@ button { cursor:pointer; }
 }
 
 .message-content ul,
-.message-content ol {
-  padding-left:23px;
-}
+.message-content ol { padding-left:23px; }
 
-.message-content a {
-  color:var(--accent);
-}
+.message-content a { color:var(--accent); }
 
 .message-content blockquote {
   border-left:3px solid var(--accent);
@@ -361,9 +355,7 @@ button { cursor:pointer; }
   font-size:11px;
 }
 
-.copy-code:hover {
-  background:#393952;
-}
+.copy-code:hover { background:#393952; }
 
 .code-block pre {
   margin:0;
@@ -376,35 +368,126 @@ button { cursor:pointer; }
   tab-size:2;
 }
 
-.code-block pre code {
-  white-space:pre;
-}
+.code-block pre code { white-space:pre; }
 
 /* COMPOSER */
 
 .composer-wrap {
   padding:12px 20px 19px;
   flex-shrink:0;
+  padding-bottom:max(14px,env(safe-area-inset-bottom));
 }
 
 .composer {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  --wave-x:0px;
+  --wave-y:0px;
   max-width:850px;
+  width:100%;
+  min-width:0;
   margin:auto;
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:14px;
   padding:12px 13px 9px;
+  transition:border-color .25s;
 }
 
-.composer:focus-within {
-  border-color:#575070;
+.composer:focus-within { border-color:#575070; }
+
+.composer::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(
+    110deg,
+    #438cff 0%,
+    #66c5ff 27%,
+    #f4d76c 53%,
+    #ff9bc8 77%,
+    #d18aff 100%
+  );
+  clip-path:circle(0% at var(--wave-x) var(--wave-y));
+}
+
+.composer.research-active::before {
+  opacity:1;
+  clip-path:circle(150% at var(--wave-x) var(--wave-y));
+}
+
+.composer.research-entering::before {
+  opacity:1;
+  animation:researchWaveIn 850ms cubic-bezier(.2,.75,.2,1) forwards;
+}
+
+.composer.research-exiting::before {
+  opacity:1;
+  animation:researchWaveOut 850ms cubic-bezier(.2,.75,.2,1) forwards;
+}
+
+@keyframes researchWaveIn {
+  from { clip-path:circle(0% at var(--wave-x) var(--wave-y)); }
+  to { clip-path:circle(150% at var(--wave-x) var(--wave-y)); }
+}
+
+@keyframes researchWaveOut {
+  from { clip-path:circle(150% at var(--wave-x) var(--wave-y)); }
+  to { clip-path:circle(0% at var(--wave-x) var(--wave-y)); }
+}
+
+.composer.research-active,
+.composer.research-entering {
+  border-color:#b7a0ff;
+}
+
+.composer.research-active textarea,
+.composer.research-entering textarea {
+  color:#171526;
+}
+
+.composer.research-active textarea::placeholder,
+.composer.research-entering textarea::placeholder {
+  color:#48415f;
+}
+
+.composer.research-active .counter,
+.composer.research-entering .counter {
+  color:#39334f;
+}
+
+.composer.research-active .research-toggle,
+.composer.research-entering .research-toggle {
+  background:#ffffff55;
+  border-color:#ffffff99;
+  color:#29213e;
+}
+
+.composer.research-active .send-button,
+.composer.research-entering .send-button {
+  background:#25213b;
+  color:white;
+}
+
+.composer.research-active .stop-button,
+.composer.research-entering .stop-button {
+  background:#ffffff66;
+  color:#30213d;
 }
 
 textarea {
+  display:block;
   width:100%;
   resize:none;
-  min-height:48px;
-  max-height:160px;
+  min-height:44px;
+  max-height:25dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overflow-wrap:anywhere;
   border:0;
   outline:0;
   background:transparent;
@@ -413,15 +496,21 @@ textarea {
   line-height:1.5;
 }
 
-textarea::placeholder {
-  color:#77778e;
-}
+textarea::placeholder { color:#77778e; }
 
 .composer-bottom {
   display:flex;
   align-items:center;
   justify-content:space-between;
+  flex-wrap:wrap;
   gap:10px;
+}
+
+.composer-left {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
 }
 
 .counter {
@@ -429,9 +518,7 @@ textarea::placeholder {
   font-size:11px;
 }
 
-.counter.warning {
-  color:var(--danger);
-}
+.counter.warning { color:var(--danger); }
 
 .send-actions {
   display:flex;
@@ -464,6 +551,27 @@ textarea::placeholder {
   display:none;
 }
 
+.research-toggle {
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  border-radius:8px;
+  padding:7px 11px;
+  font-size:11px;
+  font-weight:650;
+}
+
+.research-toggle:hover {
+  border-color:var(--accent);
+  color:var(--text);
+}
+
+.research-toggle.active {
+  background:#29213e;
+  color:#c5b5fa;
+  border-color:var(--accent);
+}
+
 .disclaimer {
   text-align:center;
   color:#66667d;
@@ -471,9 +579,8 @@ textarea::placeholder {
   margin-top:9px;
 }
 
-/* RESEARCH */
+/* DAILY LIMIT */
 
-.research-page,
 .limit-page {
   width:100%;
   max-width:850px;
@@ -482,7 +589,6 @@ textarea::placeholder {
   overflow-y:auto;
 }
 
-.research-page h1,
 .limit-page h1 {
   font-size:27px;
   margin:0 0 10px;
@@ -495,63 +601,12 @@ textarea::placeholder {
   margin-bottom:25px;
 }
 
-.research-card,
 .limit-card {
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:12px;
-  padding:19px;
-  margin-bottom:14px;
-}
-
-.research-card h3 {
-  margin:0 0 9px;
-  font-size:15px;
-}
-
-.research-card p {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.6;
-}
-
-.research-input {
-  width:100%;
-  background:var(--bg);
-  border:1px solid var(--border);
-  color:var(--text);
-  padding:13px;
-  border-radius:9px;
-  outline:none;
-  margin:10px 0;
-  resize:vertical;
-  min-height:100px;
-}
-
-.research-input:focus {
-  border-color:var(--accent);
-}
-
-.primary-button {
-  background:var(--accent);
-  color:#171126;
-  border:0;
-  border-radius:8px;
-  padding:10px 15px;
-  font-weight:700;
-  font-size:12px;
-}
-
-.small-note {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-}
-
-/* DAILY LIMIT */
-
-.limit-card {
   padding:20px;
+  margin-bottom:14px;
 }
 
 .limit-card h3 {
@@ -610,9 +665,7 @@ textarea::placeholder {
 
 /* MOBILE */
 
-.overlay {
-  display:none;
-}
+.overlay { display:none; }
 
 @media(max-width:700px) {
   .sidebar {
@@ -620,13 +673,12 @@ textarea::placeholder {
     left:-280px;
     top:0;
     bottom:0;
+    height:100%;
     transition:left .2s;
     width:265px;
   }
 
-  .sidebar.open {
-    left:0;
-  }
+  .sidebar.open { left:0; }
 
   .overlay.open {
     display:block;
@@ -636,29 +688,29 @@ textarea::placeholder {
     z-index:5;
   }
 
-  .menu-button {
-    display:block;
-  }
+  .menu-button { display:block; }
 
-  .topbar {
-    padding:0 14px;
-  }
+  .topbar { padding:0 14px; }
 
-  .chat-area {
-    padding:22px 14px;
-  }
+  .chat-area { padding:22px 14px; }
 
-  .composer-wrap {
-    padding:10px 12px 14px;
-  }
+  .composer-wrap { padding:10px 12px 14px; }
 
-  .welcome h1 {
-    font-size:27px;
-  }
+  .welcome h1 { font-size:27px; }
 
-  .research-page,
-  .limit-page {
-    padding:30px 16px;
+  .limit-page { padding:30px 16px; }
+
+  .composer-bottom { align-items:center; }
+
+  .composer-left { gap:7px; }
+
+  .research-toggle { padding:7px 9px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .composer.research-entering::before,
+  .composer.research-exiting::before {
+    animation-duration:1ms;
   }
 }
 </style>
@@ -667,198 +719,149 @@ textarea::placeholder {
 <body>
 <div class="app">
 
-  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-  <aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="sidebar">
 
-    <div class="brand">
-      <div class="logo">B</div>
-      <span>Bubble AI</span>
-    </div>
+  <div class="brand">
+    <div class="logo">B</div>
+    <span>Bubble AI</span>
+  </div>
 
-    <button class="nav-button active" data-view="chat" onclick="switchView('chat')">
-      <span class="nav-icon">✦</span> New chat
-    </button>
+  <button class="nav-button active" data-view="chat" onclick="switchView('chat')">
+    <span class="nav-icon">✦</span> New chat
+  </button>
 
-    <button class="nav-button" data-view="research" onclick="switchView('research')">
-      <span class="nav-icon">⌕</span> Bubble Research
-    </button>
+  <button class="nav-button" data-view="limit" onclick="switchView('limit')">
+    <span class="nav-icon">◷</span> Daily Limit
+  </button>
 
-    <button class="nav-button" data-view="limit" onclick="switchView('limit')">
-      <span class="nav-icon">◷</span> Daily Limit
-    </button>
+  <button class="nav-button" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')">
+    <span class="nav-icon">↗</span> NEWS
+  </button>
 
-    <button class="nav-button" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')">
-      <span class="nav-icon">↗</span> NEWS
-    </button>
+  <div class="sidebar-label">Recent chats</div>
+  <div class="history" id="history"></div>
 
-    <div class="sidebar-label">Recent chats</div>
-    <div class="history" id="history"></div>
+  <div class="sidebar-bottom">
+    <div class="key-label">Custom Groq API Key</div>
+    <input
+      id="apiKeyInput"
+      class="key-input"
+      type="password"
+      placeholder="Enter your API key..."
+      autocomplete="off"
+    >
+    <div class="key-status" id="keyStatus">Using built-in Bubble API</div>
+  </div>
 
-    <div class="sidebar-bottom">
-      <div class="key-label">Custom Groq API Key</div>
-      <input
-        id="apiKeyInput"
-        class="key-input"
-        type="password"
-        placeholder="Enter your API key..."
-        autocomplete="off"
-      >
-      <div class="key-status" id="keyStatus">Using built-in Bubble API</div>
-    </div>
+</aside>
 
-  </aside>
+<main class="main">
 
-  <main class="main">
+<header class="topbar">
+  <button class="menu-button" onclick="toggleSidebar()">☰</button>
+  <div class="page-title" id="pageTitle">New chat</div>
+  <div class="page-subtitle">Bubble AI 3.5</div>
+</header>
 
-    <header class="topbar">
-      <button class="menu-button" onclick="toggleSidebar()">☰</button>
-      <div class="page-title" id="pageTitle">New chat</div>
-      <div class="page-subtitle">Bubble AI 3.5</div>
-    </header>
+<section class="view active" id="chatView">
 
-    <!-- CHAT VIEW -->
-    <section class="view active" id="chatView">
-
-      <div class="chat-area" id="chatArea">
-        <div class="messages" id="messages">
-
-          <div class="welcome" id="welcome">
-            <h1>What can I help with?</h1>
-            <p>Ask anything. Let's figure it out together.</p>
-          </div>
-
-        </div>
+  <div class="chat-area" id="chatArea">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <h1>What can I help with?</h1>
+        <p>Ask anything. Let's figure it out together.</p>
       </div>
+    </div>
+  </div>
 
-      <div class="composer-wrap">
-        <div class="composer">
+  <div class="composer-wrap">
+    <div class="composer" id="composer">
 
-          <textarea
-            id="prompt"
-            maxlength="350"
-            placeholder="Message Bubble AI..."
-            rows="2"
-          ></textarea>
+      <textarea
+        id="prompt"
+        maxlength="350"
+        placeholder="Message Bubble AI..."
+        rows="2"
+      ></textarea>
 
-          <div class="composer-bottom">
-            <div class="counter" id="counter">0/350</div>
-
-            <div class="send-actions">
-              <button class="stop-button" id="stopButton" onclick="stopGeneration()">Stop</button>
-              <button class="send-button" id="sendButton" onclick="sendMessage()">Send ↑</button>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="disclaimer">
-          Bubble AI can make mistakes. Check important information.
-        </div>
-      </div>
-
-    </section>
-
-    <!-- RESEARCH VIEW -->
-    <section class="view" id="researchView">
-
-      <div class="research-page">
-
-        <h1>Bubble Research</h1>
-
-        <div class="description">
-          Explore topics, analyze ideas, compare information and create structured reports.
-        </div>
-
-        <div class="research-card">
-          <h3>Start your research</h3>
-          <p>
-            Describe the topic you want to investigate. Bubble AI will prepare
-            a structured analysis with explanations and conclusions.
-          </p>
-
-          <textarea
-            id="researchInput"
-            class="research-input"
-            maxlength="350"
-            placeholder="What would you like to research?"
-          ></textarea>
-
-          <button class="primary-button" onclick="startResearch()">
-            Start research →
+      <div class="composer-bottom">
+        <div class="composer-left">
+          <button
+            class="research-toggle"
+            id="researchToggle"
+            onclick="toggleResearchMode()"
+            type="button"
+          >
+            ◈ Research
           </button>
+
+          <div class="counter" id="counter">0/350</div>
         </div>
 
-        <div class="research-card">
-          <h3>What can Research do?</h3>
-          <p>• Analyze a topic in detail</p>
-          <p>• Compare two or more things</p>
-          <p>• Explain complex subjects</p>
-          <p>• Create structured reports and conclusions</p>
+        <div class="send-actions">
+          <button class="stop-button" id="stopButton" onclick="stopGeneration()">Stop</button>
+          <button class="send-button" id="sendButton" onclick="sendMessage()">Send ↑</button>
         </div>
-
-        <div class="small-note">
-          Research uses the AI model to analyze the information in your prompt.
-          It does not independently browse the live internet or verify current sources.
-        </div>
-
       </div>
 
-    </section>
+    </div>
 
-    <!-- DAILY LIMIT VIEW -->
-    <section class="view" id="limitView">
+    <div class="disclaimer">
+      Bubble AI can make mistakes. Check important information.
+    </div>
+  </div>
 
-      <div class="limit-page">
+</section>
 
-        <h1>Daily Limit</h1>
+<section class="view" id="limitView">
+  <div class="limit-page">
 
-        <div class="description">
-          Check your daily message usage.
-        </div>
+    <h1>Daily Limit</h1>
+    <div class="description">Check your daily message usage.</div>
 
-        <div class="limit-card">
-          <h3>Built-in Bubble API</h3>
+    <div class="limit-card">
+      <h3>Built-in Bubble API</h3>
 
-          <div class="limit-numbers">
-            <div class="limit-used" id="builtInUsed">0/300</div>
-            <div class="limit-total" id="builtInPercent">0%</div>
-          </div>
-
-          <div class="progress">
-            <div class="progress-fill" id="builtInProgress"></div>
-          </div>
-
-          <div class="limit-remaining" id="builtInRemaining">
-            300 messages remaining
-          </div>
-        </div>
-
-        <div class="limit-card">
-          <h3>Custom Model / Own API Key</h3>
-
-          <div class="limit-numbers">
-            <div class="limit-used" id="customUsed">0</div>
-            <div class="limit-total">Messages today</div>
-          </div>
-
-          <div class="limit-remaining">
-            Custom API usage does not consume the built-in Bubble counter.
-          </div>
-        </div>
-
-        <div class="limit-warning">
-          <strong>About these limits</strong><br>
-          Usage is currently stored locally in this browser. It is not a
-          server-enforced quota and can reset if browser data is cleared or
-          changed. Groq may also apply its own rate limits.
-        </div>
-
+      <div class="limit-numbers">
+        <div class="limit-used" id="builtInUsed">0/300</div>
+        <div class="limit-total" id="builtInPercent">0%</div>
       </div>
 
-    </section>
+      <div class="progress">
+        <div class="progress-fill" id="builtInProgress"></div>
+      </div>
 
-  </main>
+      <div class="limit-remaining" id="builtInRemaining">
+        300 messages remaining
+      </div>
+    </div>
+
+    <div class="limit-card">
+      <h3>Custom Model / Own API Key</h3>
+
+      <div class="limit-numbers">
+        <div class="limit-used" id="customUsed">0</div>
+        <div class="limit-total">Messages today</div>
+      </div>
+
+      <div class="limit-remaining">
+        Custom API usage does not consume the built-in Bubble counter.
+      </div>
+    </div>
+
+    <div class="limit-warning">
+      <strong>About these limits</strong><br>
+      Usage is stored locally in this browser. It is not a server-enforced
+      quota and can reset if browser data is cleared. Groq may also apply
+      its own rate limits.
+    </div>
+
+  </div>
+</section>
+
+</main>
 </div>
 
 <script>
@@ -874,7 +877,8 @@ let chats = [];
 let currentChatId = null;
 let isGenerating = false;
 let abortController = null;
-let currentView = "chat";
+let researchMode = false;
+let waveTimer = null;
 
 const messagesElement = document.getElementById("messages");
 const promptElement = document.getElementById("prompt");
@@ -882,12 +886,84 @@ const counterElement = document.getElementById("counter");
 const sendButton = document.getElementById("sendButton");
 const stopButton = document.getElementById("stopButton");
 const apiKeyInput = document.getElementById("apiKeyInput");
+const composer = document.getElementById("composer");
 
-const DAILY_LIMIT_MESSAGE =
-  "Daily limit reached! If you wanna still use Bubble, upload your own Groq API key!";
+/* RESEARCH WAVE */
+
+function toggleResearchMode() {
+  const button = document.getElementById("researchToggle");
+
+  const buttonRect = button.getBoundingClientRect();
+  const composerRect = composer.getBoundingClientRect();
+
+  const x = buttonRect.left + buttonRect.width / 2 - composerRect.left;
+  const y = buttonRect.top + buttonRect.height / 2 - composerRect.top;
+
+  composer.style.setProperty("--wave-x", `${x}px`);
+  composer.style.setProperty("--wave-y", `${y}px`);
+
+  researchMode = !researchMode;
+
+  composer.classList.remove(
+    "research-entering",
+    "research-exiting"
+  );
+
+  clearTimeout(waveTimer);
+
+  if (researchMode) {
+    composer.classList.add("research-entering");
+    button.classList.add("active");
+
+    button.textContent = "◈ Research ON";
+    promptElement.placeholder = "What would you like to research?";
+
+    waveTimer = setTimeout(() => {
+      if (researchMode) {
+        composer.classList.remove("research-entering");
+        composer.classList.add("research-active");
+      }
+    }, 850);
+
+  } else {
+    composer.classList.remove("research-entering");
+    composer.classList.remove("research-active");
+    composer.classList.add("research-exiting");
+
+    button.classList.remove("active");
+    button.textContent = "◈ Research";
+    promptElement.placeholder = "Message Bubble AI...";
+
+    waveTimer = setTimeout(() => {
+      if (!researchMode) {
+        composer.classList.remove("research-exiting");
+      }
+    }, 850);
+  }
+}
+
+function resetResearchMode() {
+  researchMode = false;
+  clearTimeout(waveTimer);
+
+  composer.classList.remove(
+    "research-active",
+    "research-entering",
+    "research-exiting"
+  );
+
+  const button = document.getElementById("researchToggle");
+  button.classList.remove("active");
+  button.textContent = "◈ Research";
+
+  promptElement.placeholder = "Message Bubble AI...";
+}
+
+/* LOCAL USAGE */
 
 function today() {
   const d = new Date();
+
   return [
     d.getFullYear(),
     String(d.getMonth() + 1).padStart(2, "0"),
@@ -895,22 +971,18 @@ function today() {
   ].join("-");
 }
 
-/* LOCAL USAGE */
-
 function getUsage() {
   let usage = {};
 
   try {
     usage = JSON.parse(localStorage.getItem(USAGE_STORAGE)) || {};
-  } catch {
-    usage = {};
-  }
+  } catch {}
 
   if (usage.date !== today()) {
     usage = {
-      date: today(),
-      builtin: 0,
-      custom: 0
+      date:today(),
+      builtin:0,
+      custom:0
     };
   }
 
@@ -981,9 +1053,9 @@ function loadChats() {
 
 function createChat() {
   const chat = {
-    id: Date.now().toString(),
-    title: "New chat",
-    messages: []
+    id:Date.now().toString(),
+    title:"New chat",
+    messages:[]
   };
 
   chats.unshift(chat);
@@ -992,7 +1064,7 @@ function createChat() {
   saveChats();
   renderHistory();
   renderMessages();
-
+  resetResearchMode();
   switchView("chat");
 }
 
@@ -1028,8 +1100,6 @@ function renderHistory() {
 /* NAVIGATION */
 
 function switchView(view) {
-  currentView = view;
-
   document.querySelectorAll(".view").forEach(element => {
     element.classList.remove("active");
   });
@@ -1044,17 +1114,9 @@ function switchView(view) {
       getCurrentChat()?.title || "New chat";
   }
 
-  if (view === "research") {
-    document.getElementById("researchView").classList.add("active");
-    document.getElementById("pageTitle").textContent =
-      "Bubble Research";
-  }
-
   if (view === "limit") {
     document.getElementById("limitView").classList.add("active");
-    document.getElementById("pageTitle").textContent =
-      "Daily Limit";
-
+    document.getElementById("pageTitle").textContent = "Daily Limit";
     updateDailyLimit();
   }
 
@@ -1100,8 +1162,8 @@ function renderMarkdown(text) {
       const index = codeBlocks.length;
 
       codeBlocks.push({
-        language: language || "code",
-        code: code.replace(/\n$/, "")
+        language:language || "code",
+        code:code.replace(/\n$/, "")
       });
 
       return `%%CODEBLOCK_${index}%%`;
@@ -1152,9 +1214,7 @@ function renderMarkdown(text) {
       <div class="code-block">
         <div class="code-header">
           <span class="code-language">${escapeHTML(block.language)}</span>
-          <button class="copy-code" data-code-index="${index}">
-            Copy code
-          </button>
+          <button class="copy-code">Copy code</button>
         </div>
         <pre><code>${escapeHTML(block.code)}</code></pre>
       </div>
@@ -1225,11 +1285,10 @@ function addMessageElement(role, content) {
   wrapper.appendChild(messageContent);
 
   messagesElement.appendChild(wrapper);
-
   attachCopyButtons(messageContent);
 
-  document.getElementById("chatArea").scrollTop =
-    document.getElementById("chatArea").scrollHeight;
+  const area = document.getElementById("chatArea");
+  area.scrollTop = area.scrollHeight;
 
   return messageContent;
 }
@@ -1242,25 +1301,29 @@ function updateAssistantMessage(element, content) {
   area.scrollTop = area.scrollHeight;
 }
 
-/* COMPOSER */
+/* INPUT */
 
 function updateCounter() {
   const length = promptElement.value.length;
 
   counterElement.textContent = `${length}/${MAX_LENGTH}`;
-  counterElement.classList.toggle(
-    "warning",
-    length >= MAX_LENGTH
-  );
+  counterElement.classList.toggle("warning", length >= MAX_LENGTH);
 }
 
-promptElement.addEventListener("input", updateCounter);
+promptElement.addEventListener("input", () => {
+  updateCounter();
+
+  promptElement.style.height = "auto";
+
+  promptElement.style.height =
+    Math.min(
+      promptElement.scrollHeight,
+      window.innerHeight * 0.25
+    ) + "px";
+});
 
 promptElement.addEventListener("keydown", event => {
-  if (
-    event.key === "Enter" &&
-    !event.shiftKey
-  ) {
+  if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
   }
@@ -1291,10 +1354,11 @@ async function sendMessage() {
   }
 
   const chat = getCurrentChat();
+  const requestResearch = researchMode;
 
   chat.messages.push({
-    role: "user",
-    content: text
+    role:"user",
+    content:text
   });
 
   if (chat.messages.length === 1) {
@@ -1306,6 +1370,7 @@ async function sendMessage() {
   renderMessages();
 
   promptElement.value = "";
+  promptElement.style.height = "auto";
   updateCounter();
 
   const assistantElement = addMessageElement("assistant", "");
@@ -1317,12 +1382,9 @@ async function sendMessage() {
   sendButton.disabled = true;
   stopButton.style.display = "inline-block";
 
-  // Count only successful requests that reach the API.
-  let counted = false;
-
   try {
     const headers = {
-      "Content-Type": "application/json"
+      "Content-Type":"application/json"
     };
 
     if (customKey) {
@@ -1330,11 +1392,12 @@ async function sendMessage() {
     }
 
     const response = await fetch(API_URL, {
-      method: "POST",
+      method:"POST",
       headers,
-      signal: abortController.signal,
-      body: JSON.stringify({
-        messages: chat.messages
+      signal:abortController.signal,
+      body:JSON.stringify({
+        messages:chat.messages,
+        mode:requestResearch ? "research" : "chat"
       })
     });
 
@@ -1353,7 +1416,10 @@ async function sendMessage() {
 
       if (errorCode === "DAILY_LIMIT_REACHED") {
         assistantText = DAILY_LIMIT_MESSAGE;
-      } else if (errorCode === "GROQ_RATE_LIMIT" || response.status === 429) {
+      } else if (
+        errorCode === "GROQ_RATE_LIMIT" ||
+        response.status === 429
+      ) {
         assistantText =
           "The Groq API rate limit has been reached. Please try again later.";
       } else if (errorCode === "INVALID_API_KEY") {
@@ -1375,7 +1441,6 @@ async function sendMessage() {
     }
 
     countUsage(Boolean(customKey));
-    counted = true;
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -1387,7 +1452,7 @@ async function sendMessage() {
 
       if (done) break;
 
-      buffer += decoder.decode(value, { stream: true });
+      buffer += decoder.decode(value, { stream:true });
 
       const lines = buffer.split("\n");
       buffer = lines.pop() || "";
@@ -1412,8 +1477,8 @@ async function sendMessage() {
     }
 
     chat.messages.push({
-      role: "assistant",
-      content: assistantText
+      role:"assistant",
+      content:assistantText
     });
 
     saveChats();
@@ -1433,9 +1498,10 @@ async function sendMessage() {
 
     if (assistantText) {
       chat.messages.push({
-        role: "assistant",
-        content: assistantText
+        role:"assistant",
+        content:assistantText
       });
+
       saveChats();
     }
 
@@ -1446,7 +1512,7 @@ async function sendMessage() {
     sendButton.disabled = false;
     stopButton.style.display = "none";
 
-    if (counted) updateDailyLimit();
+    updateDailyLimit();
   }
 }
 
@@ -1456,44 +1522,13 @@ function stopGeneration() {
   }
 }
 
-/* RESEARCH */
-
-function startResearch() {
-  const input = document.getElementById("researchInput");
-  const topic = input.value.trim();
-
-  if (!topic) return;
-
-  if (topic.length > MAX_LENGTH) {
-    alert("Your research topic cannot exceed 350 characters.");
-    return;
-  }
-
-  const researchPrompt =
-    "You are Bubble Research. Create a detailed, structured research analysis " +
-    "of the following topic. Include an introduction, key points, explanations, " +
-    "advantages and disadvantages where relevant, and a conclusion. " +
-    "Clearly distinguish facts from assumptions. Do not invent sources or claim " +
-    "to have browsed the internet. Topic: " + topic;
-
-  input.value = "";
-
-  createChat();
-  promptElement.value = researchPrompt;
-  updateCounter();
-
-  sendMessage();
-}
-
 /* API KEY */
 
 apiKeyInput.value = sessionStorage.getItem(KEY_STORAGE) || "";
 
 function updateKeyStatus() {
-  const customKey = apiKeyInput.value.trim();
-
   document.getElementById("keyStatus").textContent =
-    customKey
+    apiKeyInput.value.trim()
       ? "Using your custom Groq API key"
       : "Using built-in Bubble API";
 }
@@ -1503,13 +1538,12 @@ apiKeyInput.addEventListener("input", () => {
   updateKeyStatus();
 });
 
-updateKeyStatus();
-
 /* START */
 
 loadChats();
 updateDailyLimit();
 updateCounter();
+updateKeyStatus();
 
 if (chats.length > 0) {
   currentChatId = chats[0].id;
