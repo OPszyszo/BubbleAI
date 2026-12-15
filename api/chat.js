@@ -8,7 +8,6 @@ export default async function handler(req, res) {
   }
 
   const customKey = req.headers["x-groq-api-key"];
-
   const apiKey = customKey || process.env.GROQ_API_KEY;
 
   if (!apiKey) {
@@ -20,35 +19,26 @@ export default async function handler(req, res) {
     });
   }
 
-  const model =
-    process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
   const body = req.body || {};
 
   let messages = body.messages;
 
-  // Support for the old single-message format.
   if (!Array.isArray(messages) && typeof body.message === "string") {
-    messages = [
-      { role: "user", content: body.message }
-    ];
+    messages = [{ role: "user", content: body.message }];
   }
 
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({
       code: "INVALID_MESSAGES",
-      error: {
-        message: "A non-empty messages array is required."
-      }
+      error: { message: "A non-empty messages array is required." }
     });
   }
 
   if (messages.length > 40) {
     return res.status(400).json({
       code: "TOO_MANY_MESSAGES",
-      error: {
-        message: "Maximum 40 messages are allowed."
-      }
+      error: { message: "Maximum 40 messages are allowed." }
     });
   }
 
@@ -62,18 +52,7 @@ export default async function handler(req, res) {
     ) {
       return res.status(400).json({
         code: "INVALID_MESSAGE",
-        error: {
-          message: "Invalid message format."
-        }
-      });
-    }
-
-    if (item.content.length > 350) {
-      return res.status(400).json({
-        code: "MESSAGE_TOO_LONG",
-        error: {
-          message: "Messages cannot exceed 350 characters."
-        }
+        error: { message: "Invalid message format." }
       });
     }
 
@@ -88,14 +67,19 @@ export default async function handler(req, res) {
   if (lastMessage.role !== "user") {
     return res.status(400).json({
       code: "INVALID_LAST_MESSAGE",
-      error: {
-        message: "The last message must be from the user."
-      }
+      error: { message: "The last message must be from the user." }
+    });
+  }
+
+  // Limit 350 characters applies ONLY to the newest user message.
+  if (lastMessage.content.length > 350) {
+    return res.status(400).json({
+      code: "MESSAGE_TOO_LONG",
+      error: { message: "Your message cannot exceed 350 characters." }
     });
   }
 
   const controller = new AbortController();
-
   let clientDisconnected = false;
 
   res.on("close", () => {
@@ -110,29 +94,24 @@ export default async function handler(req, res) {
       "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
-
         headers: {
-          "Authorization": `Bearer ${apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json"
         },
-
         signal: controller.signal,
-
         body: JSON.stringify({
           model,
-
           messages: [
             {
               role: "system",
               content:
-                "You are Bubble AI 3.4, a helpful and intelligent AI assistant. " +
+                "You are Bubble AI 3.5, a helpful and intelligent AI assistant. " +
                 "Answer in the language used by the user. " +
                 "Use Markdown when appropriate. " +
                 "Be clear, accurate and helpful."
             },
             ...cleanMessages
           ],
-
           temperature: 0.7,
           max_tokens: 1024,
           top_p: 1,
@@ -141,10 +120,8 @@ export default async function handler(req, res) {
       }
     );
 
-    // Handle Groq errors before starting the stream.
     if (!groqResponse.ok) {
       const errorText = await groqResponse.text();
-
       let errorData = {};
 
       try {
@@ -168,63 +145,35 @@ export default async function handler(req, res) {
       if (groqResponse.status === 429) {
         return res.status(429).json({
           code: "GROQ_RATE_LIMIT",
-          error: {
-            message: groqMessage
-          }
+          error: { message: groqMessage }
         });
       }
 
-      if (
-        groqResponse.status === 401 ||
-        groqResponse.status === 403
-      ) {
+      if ([401, 403].includes(groqResponse.status)) {
         return res.status(groqResponse.status).json({
           code: "INVALID_API_KEY",
-          error: {
-            message: groqMessage
-          }
+          error: { message: groqMessage }
         });
       }
 
       return res.status(groqResponse.status).json({
         code: "GROQ_API_ERROR",
-        error: {
-          message: groqMessage
-        }
+        error: { message: groqMessage }
       });
     }
 
     if (!groqResponse.body) {
       return res.status(502).json({
         code: "EMPTY_GROQ_RESPONSE",
-        error: {
-          message: "Groq returned an empty response."
-        }
+        error: { message: "Groq returned an empty response." }
       });
     }
 
-    // Start Server-Sent Events streaming.
     res.status(200);
-
-    res.setHeader(
-      "Content-Type",
-      "text/event-stream; charset=utf-8"
-    );
-
-    res.setHeader(
-      "Cache-Control",
-      "no-cache, no-transform"
-    );
-
-    res.setHeader(
-      "Connection",
-      "keep-alive"
-    );
-
-    res.setHeader(
-      "X-Accel-Buffering",
-      "no"
-    );
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
 
     if (typeof res.flushHeaders === "function") {
       res.flushHeaders();
@@ -261,12 +210,8 @@ export default async function handler(req, res) {
     if (!res.destroyed && !res.writableEnded) {
       res.end();
     }
-
   } catch (error) {
-    if (
-      error.name === "AbortError" ||
-      clientDisconnected
-    ) {
+    if (error.name === "AbortError" || clientDisconnected) {
       return;
     }
 
@@ -286,4 +231,3 @@ export default async function handler(req, res) {
     }
   }
 }
-
