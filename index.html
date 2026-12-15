@@ -761,11 +761,20 @@ async function sendMessage() {
         addMessageElement("assistant",
           "Invalid Groq API key. Please check your custom key.");
       } else {
-        addMessageElement("assistant",
-          "Something went wrong. Please try again later.");
-      }
-      return;
-    }
+  const details =
+    errorData.error?.message ||
+    errorData.message ||
+    errorData.error ||
+    errorData.code ||
+    `HTTP ${response.status}`;
+
+  addMessageElement(
+    "assistant",
+    `API Error (${response.status}): ${details}`
+  );
+
+  console.error("Bubble API Error:", errorData);
+}
 
     const contentType = response.headers.get("content-type") || "";
     if (!response.body) throw new Error("No response stream.");
