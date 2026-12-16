@@ -1,1 +1,855 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble AI</title>
+<link rel="icon" type="image/png" href="./assets/old.png?v=1">
+<link rel="shortcut icon" type="image/png" href="./assets/old.png?v=1">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{
+ --bg:#0b0b12;--panel:#11111b;--panel2:#181824;
+ --border:#292938;--text:#f4f4fa;--muted:#9292a7;
+ --accent:#8b7cff;--input:#151520;--code:#11111b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{height:100dvh;display:flex;overflow:hidden}
+.sidebar{width:260px;flex-shrink:0;background:#0e0e17;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:17px;gap:12px;transition:transform .25s ease;z-index:12}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:750;padding:5px 3px 17px}
+.brand-icon,.welcome-logo{background:#8173ed;display:grid;place-items:center}
+.brand-icon{width:32px;height:32px;border-radius:10px}
+.side-btn{width:100%;border:1px solid var(--border);background:var(--panel);padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:10px;text-align:left;font-size:13px}
+.side-btn:hover,.side-link:hover{background:var(--panel2)}
+.side-section{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1px;margin:12px 4px 5px}
+.chat-list{overflow:auto;display:flex;flex-direction:column;gap:4px}
+.chat-item{border:0;background:transparent;text-align:left;color:#b9b9c9;padding:10px;border-radius:8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item.active,.chat-item:hover{background:var(--panel2);color:white}
+.sidebar-bottom{margin-top:auto;display:flex;flex-direction:column;gap:7px}
+.side-link{border:0;background:transparent;color:var(--muted);padding:10px;border-radius:8px;text-align:left;display:flex;align-items:center;gap:10px;font-size:12px;width:100%}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
+.topbar{height:60px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;flex-shrink:0}
+.top-left,.top-actions{display:flex;align-items:center;gap:12px}
+.top-title{font-weight:650;font-size:14px}
+.icon-btn{width:35px;height:35px;border:1px solid var(--border);background:var(--panel);border-radius:9px;display:grid;place-items:center;color:#bcbccc}
+.icon-btn:hover{background:var(--panel2);color:white}
+.icon-btn svg{width:16px;height:16px}
+.model-label{font-size:11px;color:var(--muted);padding:7px 10px;border:1px solid var(--border);border-radius:8px}
+.mobile-menu{display:none}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center}
+.messages{width:100%;max-width:850px;flex:1;overflow-y:auto;padding:30px 25px 25px;display:flex;flex-direction:column;gap:27px}
+.welcome{margin:auto;text-align:center;max-width:520px;padding:25px}
+.welcome-logo{width:55px;height:55px;border-radius:17px;margin:0 auto 20px}
+.welcome-logo svg{width:27px;height:27px}
+.welcome h1{font-size:29px;margin:0 0 10px;letter-spacing:-1px}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+.message{display:flex;gap:13px;align-items:flex-start;width:100%}
+.avatar{width:31px;height:31px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:#24243a;color:#c7c4ff}
+.avatar.user{background:#343044;color:#fff}
+.avatar svg{width:16px;height:16px}
+.avatar.assistant-avatar{background:#8173ed;color:white;font-size:17px;font-weight:800;letter-spacing:-1px}
+.bubble-b{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.message-main{min-width:0;flex:1}
+.message-content{font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.message-content p{margin:0 0 12px}
+.message-content p:last-child{margin-bottom:0}
+.message-content h1,.message-content h2,.message-content h3{line-height:1.3;margin:20px 0 9px}
+.message-content h1{font-size:23px}.message-content h2{font-size:19px}.message-content h3{font-size:16px}
+.message-content ul,.message-content ol{padding-left:23px;margin:8px 0 14px}
+.message-content li{margin:4px 0}
+.message-content blockquote{border-left:3px solid var(--accent);margin:12px 0;padding:5px 13px;color:#bdbdce}
+.message-content a{color:#a99cff}
+.message-content code{background:#242434;padding:2px 5px;border-radius:5px;font-size:.9em}
+.message-content hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+.code-wrap{background:var(--code);border:1px solid var(--border);border-radius:10px;margin:12px 0;overflow:hidden}
+.code-head{height:34px;padding:0 11px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}
+.code-copy{border:0;background:transparent;color:#aaaabd;display:flex;gap:5px;align-items:center;font-size:11px}
+.code-copy svg{width:13px;height:13px}
+.code-wrap pre{margin:0;padding:14px;overflow:auto;font-size:12px;line-height:1.6}
+.code-wrap pre code{background:none;padding:0}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.message-content table{border-collapse:collapse;width:100%;font-size:12px}
+.message-content th,.message-content td{border:1px solid var(--border);padding:8px;text-align:left}
+.message-content th{background:#202033}
+.message-toolbar{display:flex;align-items:center;gap:5px;margin-top:8px;opacity:0;transition:opacity .15s}
+.message:hover .message-toolbar,.message:focus-within .message-toolbar{opacity:1}
+.message-action{width:31px;height:29px;display:grid;place-items:center;background:transparent;color:#9292aa;border:1px solid transparent;border-radius:7px;padding:0}
+.message-action:hover{background:#242438;color:white;border-color:#38384c}
+.message-action svg{width:15px;height:15px;stroke-width:1.8}
+@media(hover:none){.message-toolbar{opacity:1}}
+.composer-area{width:100%;max-width:850px;padding:10px 25px 18px}
+.composer{position:relative;border:1px solid #353548;background:var(--input);border-radius:17px;padding:12px 13px 10px;overflow:hidden}
+.composer::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(110deg,#438cff,#66c5ff,#f4d76c,#ff9bc8,#d18aff);clip-path:circle(0% at var(--wave-x,50%) var(--wave-y,50%));transition:clip-path .85s cubic-bezier(.2,.8,.2,1),opacity .85s ease}
+.composer.wave-on::before{opacity:.9;clip-path:circle(160% at var(--wave-x,50%) var(--wave-y,50%))}
+.composer-inner{position:relative;z-index:1}
+#prompt{width:100%;resize:none;min-height:48px;max-height:180px;background:transparent;border:0;outline:0;color:var(--text);font-size:14px;line-height:1.5;padding:5px 3px}
+#prompt::placeholder{color:#77778d}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.composer-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tool-btn{height:31px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:8px;padding:0 9px;display:flex;align-items:center;gap:6px;font-size:11px}
+.tool-btn svg{width:14px;height:14px}
+.tool-btn.active{border-color:#8275e8;color:#c8c1ff;background:#292541}
+.send-area{display:flex;align-items:center;gap:9px}
+.char-count{font-size:10px;color:var(--muted);white-space:nowrap}
+.send-btn{width:34px;height:34px;border:0;border-radius:10px;background:#8173ed;color:white;display:grid;place-items:center}
+.send-btn:hover{background:#9589ff}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
+.send-btn svg{width:16px;height:16px}
+.disclaimer{text-align:center;color:#69697e;font-size:10px;margin-top:9px}
+.page{width:100%;max-width:850px;padding:35px 25px;overflow-y:auto}
+.page h2{font-size:22px;margin:0 0 7px}
+.page-sub{font-size:12px;color:var(--muted);margin-bottom:23px}
+.setting-card,.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;margin-bottom:12px}
+.setting-card h3{font-size:13px;margin:0 0 6px}
+.setting-card p{font-size:11px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+.setting-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px;color:var(--text);outline:none;font-size:12px}
+.setting-input:focus{border-color:var(--accent)}
+.primary-btn{background:#8173ed;color:white;border:0;border-radius:8px;padding:10px 14px;font-size:12px;margin-top:10px}
+.danger-btn{background:#392027;color:#ff9caa;border:1px solid #63303b;border-radius:8px;padding:9px 12px;font-size:11px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.switch{appearance:none;width:42px;height:24px;background:#343445;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0;transition:.2s}
+.switch:checked{background:#8173ed}
+.switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.switch:checked:before{transform:translateX(18px)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:25px;font-weight:700;margin-top:8px}
+.progress{height:7px;background:#29293a;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;background:#8173ed;border-radius:10px;transition:width .2s,background .2s}
+.chart{height:190px;display:flex;align-items:stretch;gap:8px;padding-top:12px}
+.chart-col{flex:1;min-width:0;height:100%;display:grid;grid-template-rows:18px 1fr 18px;gap:5px;text-align:center}
+.chart-value{font-size:10px;font-weight:700;color:var(--text)}
+.chart-track{height:100%;display:flex;align-items:flex-end;justify-content:center}
+.chart-bar{width:100%;max-width:28px;background:#8173ed;border-radius:5px 5px 2px 2px;min-height:2px;transition:height .2s}
+.chart-label{font-size:10px;color:var(--muted)}
+.chart-date{font-size:8px;color:var(--muted);white-space:nowrap}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#252536;border:1px solid #414157;color:white;padding:10px 15px;border-radius:9px;font-size:12px;z-index:30;display:none}
+.image-result{margin:13px 0 17px;max-width:560px}
+.image-result img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:var(--panel)}
+.image-caption{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}
+.image-caption a{color:#aaa0ff}
+.progress-fill.limit-green,.chart-bar.limit-green{background:#35c978}
+.progress-fill.limit-yellow,.chart-bar.limit-yellow{background:#f0c541}
+.progress-fill.limit-red,.chart-bar.limit-red{background:#f05252}
+.limit-circle{width:34px;height:34px;flex-shrink:0;border-radius:50%;border:2px solid #35c978;background:conic-gradient(#35c978 0%,#29293a 0%);color:white;display:grid;place-items:center;padding:0;position:relative;font-size:8px;font-weight:800}
+.limit-circle::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--input)}
+.limit-circle span{position:relative;z-index:1}
+.limit-circle.limit-yellow{border-color:#f0c541}
+.limit-circle.limit-red{border-color:#f05252}
+.limit-notice{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;margin-bottom:9px;border:1px solid #71383e;background:#321c23;color:#ffabb2;border-radius:10px;font-size:12px}
+.limit-notice span{display:flex;align-items:center;gap:8px}
+.limit-notice svg{width:15px;height:15px;flex-shrink:0}
+.limit-notice button{background:transparent;border:0;color:#ffabb2;padding:3px;display:grid;place-items:center}
+body.light{--bg:#f4f4f8;--panel:#ffffff;--panel2:#eeeeF5;--border:#dedee8;--text:#20202c;--muted:#77778b;--input:#ffffff;--code:#eeeeF5}
+body.light .sidebar{background:#eeeeF5}
+body.light .topbar{background:#fff}
+body.light .chat-item{color:#555568}
+body.light .chat-item.active,body.light .chat-item:hover{background:#dedeea;color:#20202c}
+body.light .icon-btn{background:#fff;color:#555568}
+body.light .tool-btn{background:#f0f0f6;color:#555568}
+body.light .message-content code{background:#e8e8f1;color:#39394d}
+body.light .message-content th{background:#e8e8f1}
+body.light .message-content td,body.light .message-content th{border-color:#d4d4e1}
+body.light .code-head{background:#e6e6ef}
+body.light .limit-notice{background:#fff0f0;color:#a52d3c}
+body.light .limit-notice button{color:#a52d3c}
+body.light .toast{background:#fff;color:#20202c;border-color:#dedee8}
+body.light .message-action{color:#77778b}
+body.light .image-result img{background:#eeeeF5}
+body.light .limit-circle::before{background:#fff}
+@media(max-width:700px){
+ .sidebar{position:fixed;z-index:12;top:0;bottom:0;left:0;transform:translateX(-105%);box-shadow:10px 0 35px #0008}
+ .sidebar.open{transform:translateX(0)}
+ .menu-backdrop{position:fixed;inset:0;background:#0009;z-index:11;display:block;opacity:0;pointer-events:none;transition:opacity .2s}
+ .menu-backdrop.open{opacity:1;pointer-events:auto}
+ .mobile-menu{display:grid}
+ .topbar{padding:0 13px}
+ .messages{padding:22px 14px}
+ .composer-area{padding:8px 12px 12px}
+ .page{padding:25px 15px}
+ .model-label{display:none}
+ .message-toolbar{opacity:1}
+ .welcome h1{font-size:25px}
+}
+.menu-backdrop{display:none}
+@media(max-width:700px){.menu-backdrop{display:block}}
+</style>
+</head>
+<body>
+<div class="menu-backdrop" id="menuBackdrop" onclick="closeSidebar()"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-icon"><i data-lucide="bubble"></i></div> Bubble AI</div>
+ <button class="side-btn" onclick="createChat()"><i data-lucide="plus"></i> New Chat</button>
+ <div class="side-section">YOUR CHATS</div>
+ <div class="chat-list" id="chatList"></div>
+ <div class="sidebar-bottom">
+  <button class="side-link" onclick="showPage('daily')"><i data-lucide="chart-no-axes-column"></i> Daily Limit</button>
+  <button class="side-link" onclick="handleSettingsClick()"><i data-lucide="settings"></i> Settings</button>
+  <button class="side-link" id="adminNav" onclick="showPage('admin')" style="display:none"><i data-lucide="shield-check"></i> Admin</button>
+  <button class="side-link" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')"><i data-lucide="newspaper"></i> NEWS</button>
+ </div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div class="top-left">
+   <button class="icon-btn mobile-menu" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+   <div class="top-title" id="topTitle">New Chat</div>
+  </div>
+  <div class="top-actions">
+   <span class="model-label">GPT · Groq</span>
+   <button class="icon-btn" title="New chat" onclick="createChat()"><i data-lucide="square-pen"></i></button>
+  </div>
+ </header>
+ <section class="content" id="chatView">
+  <div class="messages" id="messages"></div>
+  <div class="composer-area">
+   <div class="limit-notice" id="limitNotice" style="display:none">
+    <span><i data-lucide="alert-circle"></i> Daily message limit reached (9/9)</span>
+    <button onclick="dismissLimitNotice()" title="Dismiss"><i data-lucide="x"></i></button>
+   </div>
+   <div class="composer" id="composer">
+    <div class="composer-inner">
+     <textarea id="prompt" maxlength="250" placeholder="Message Bubble AI..." rows="1"></textarea>
+     <div class="composer-bottom">
+      <div class="composer-tools">
+       <button class="tool-btn" id="researchBtn" onclick="toggleResearchMode()"><i data-lucide="search"></i> Research</button>
+      </div>
+      <div class="send-area">
+       <span class="char-count" id="charCount">0/250</span>
+       <button class="limit-circle" id="limitCircle" onclick="showPage('daily')" title="Daily message limit"><span id="limitCircleText">0/9</span></button>
+       <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send"><i data-lucide="arrow-up"></i></button>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="disclaimer">Bubble AI can make mistakes. Check important information.</div>
+  </div>
+ </section>
+ <section class="page" id="pageView" style="display:none"></section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAILY_LIMIT=9;
+const MESSAGE_MAX_LENGTH=250;
+const CHAT_STORAGE="bubble_chats_v35";
+const USAGE_STORAGE="bubble_usage_v35";
+const KEY_STORAGE="bubble_groq_key";
+const PREF_STORAGE="bubble_preferences_v36";
+const ADMIN_VISIBLE_KEY="bubble_admin_visible";
+const ADMIN_UNLOCKED_KEY="bubble_admin_unlocked";
+
+/* SHA-256 hash PIN-u 8888 */
+const ADMIN_PIN_HASH="2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731";
+
+let chats=loadChats();
+let currentChatId=chats[0]?.id||null;
+let researchMode=false;
+let isGenerating=false;
+let currentPage="chat";
+let usage=loadUsage();
+let preferences=loadPreferences();
+let limitNoticeDismissed=false;
+let settingsClickCount=0;
+let settingsClickTimer=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function loadChats(){
+ try{const d=JSON.parse(localStorage.getItem(CHAT_STORAGE)||"[]");return Array.isArray(d)?d:[]}
+ catch{return []}
+}
+function saveChats(){localStorage.setItem(CHAT_STORAGE,JSON.stringify(chats))}
+
+/* WEEKLY HISTORY */
+function getLocalDateKey(date=new Date()){
+ const y=date.getFullYear();
+ const m=String(date.getMonth()+1).padStart(2,"0");
+ const d=String(date.getDate()).padStart(2,"0");
+ return `${y}-${m}-${d}`;
+}
+function normalizeOldDate(value){
+ if(!value)return null;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
+ const parsed=new Date(value);
+ if(!Number.isNaN(parsed.getTime()))return getLocalDateKey(parsed);
+ const match=String(value).match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);
+ if(match){
+  let a=Number(match[1]),b=Number(match[2]),y=Number(match[3]);
+  let day=a>12?a:b,month=a>12?b:a;
+  if(month>=1&&month<=12&&day>=1&&day<=31){
+   return `${y}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  }
+ }
+ return null;
+}
+function normalizeWeeklyDays(raw){
+ const result={};
+ if(Array.isArray(raw)){
+  raw.forEach(item=>{
+   if(!item)return;
+   const key=normalizeOldDate(item.date);
+   if(!key)return;
+   const count=Math.max(0,(Number(item.builtin)||0)+(Number(item.custom)||0));
+   result[key]=Math.max(result[key]||0,count);
+  });
+ }else if(raw&&typeof raw==="object"){
+  Object.entries(raw).forEach(([key,value])=>{
+   if(/^\d{4}-\d{2}-\d{2}$/.test(key)){
+    result[key]=Math.max(0,Number(value)||0);
+   }
+  });
+ }
+ return result;
+}
+function pruneWeeklyDays(days){
+ const today=new Date();
+ const first=new Date(today);
+ first.setDate(today.getDate()-6);
+ const min=getLocalDateKey(first);
+ const max=getLocalDateKey(today);
+ Object.keys(days).forEach(key=>{
+  if(key<min||key>max)delete days[key];
+ });
+ return days;
+}
+function loadUsage(){
+ try{
+  const old=JSON.parse(localStorage.getItem(USAGE_STORAGE)||"{}");
+  const today=getLocalDateKey();
+  const days=pruneWeeklyDays(normalizeWeeklyDays(old.days));
+  const sameDay=old.date===today;
+  return{
+   date:today,
+   builtin:sameDay?(Number(old.builtin)||0):0,
+   custom:sameDay?(Number(old.custom)||0):0,
+   days
+  };
+ }catch{
+  return{date:getLocalDateKey(),builtin:0,custom:0,days:{}};
+ }
+}
+function saveUsage(){
+ usage.days=pruneWeeklyDays(normalizeWeeklyDays(usage.days));
+ localStorage.setItem(USAGE_STORAGE,JSON.stringify(usage));
+}
+function loadPreferences(){
+ try{return{name:"",ecoLimit:false,theme:"system",...JSON.parse(localStorage.getItem(PREF_STORAGE)||"{}")}}
+ catch{return{name:"",ecoLimit:false,theme:"system"}}
+}
+function savePreferences(){localStorage.setItem(PREF_STORAGE,JSON.stringify(preferences))}
+
+/* THEME */
+function applyTheme(){
+ const theme=preferences.theme||"system";
+ let light=false;
+ if(theme==="light")light=true;
+ else if(theme==="system")light=window.matchMedia("(prefers-color-scheme: light)").matches;
+ document.body.classList.toggle("light",light);
+}
+function changeTheme(theme){preferences.theme=theme;savePreferences();applyTheme();toast("Theme updated")}
+const systemThemeQuery=window.matchMedia("(prefers-color-scheme: light)");
+if(systemThemeQuery.addEventListener){
+ systemThemeQuery.addEventListener("change",()=>{if((preferences.theme||"system")==="system")applyTheme()});
+}else if(systemThemeQuery.addListener){
+ systemThemeQuery.addListener(()=>{if((preferences.theme||"system")==="system")applyTheme()});
+}
+
+/* ADMIN */
+function handleSettingsClick(){
+ settingsClickCount++;
+ if(settingsClickTimer)clearTimeout(settingsClickTimer);
+ settingsClickTimer=setTimeout(()=>settingsClickCount=0,1500);
+ if(settingsClickCount>=3){
+  settingsClickCount=0;
+  clearTimeout(settingsClickTimer);
+  sessionStorage.setItem(ADMIN_VISIBLE_KEY,"true");
+  const button=document.getElementById("adminNav");
+  if(button)button.style.display="flex";
+  toast("Admin tab unlocked for this session");
+ }
+ showPage("settings");
+}
+async function verifyAdminPin(){
+ const input=document.getElementById("adminPin");
+ if(!input)return;
+ const pin=input.value;
+ if(!/^\d{4}$/.test(pin)){
+  toast("Incorrect PIN");input.value="";input.focus();return;
+ }
+ try{
+  const encoded=new TextEncoder().encode(pin);
+  const hashBuffer=await crypto.subtle.digest("SHA-256",encoded);
+  const hash=Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(hash===ADMIN_PIN_HASH){
+   sessionStorage.setItem(ADMIN_UNLOCKED_KEY,"true");
+   toast("Admin access granted");
+   renderAdminPanel();
+  }else{
+   toast("Incorrect PIN");input.value="";input.focus();
+  }
+ }catch(error){toast("PIN verification failed")}
+}
+function showAdmin(){
+ if(sessionStorage.getItem(ADMIN_VISIBLE_KEY)!=="true"){showPage("settings");return}
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"){
+  document.getElementById("topTitle").textContent="Admin Login";
+  document.getElementById("pageView").innerHTML=`
+   <h2>Admin Panel</h2>
+   <div class="page-sub">Enter your administrator PIN to continue.</div>
+   <div class="setting-card">
+    <h3>Administrator PIN</h3><p>Enter your four-digit administrator PIN.</p>
+    <input class="setting-input" id="adminPin" type="password" inputmode="numeric" maxlength="4" placeholder="Enter PIN" autocomplete="off">
+    <button class="primary-btn" onclick="verifyAdminPin()">Unlock Admin</button>
+   </div>`;
+  document.getElementById("adminPin").addEventListener("keydown",e=>{if(e.key==="Enter")verifyAdminPin()});
+  return;
+ }
+ renderAdminPanel();
+}
+function renderAdminPanel(){
+ if(sessionStorage.getItem(ADMIN_VISIBLE_KEY)!=="true"){showPage("settings");return}
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"){showAdmin();return}
+ const count=getTotalUsage();
+ document.getElementById("topTitle").textContent="Admin Panel";
+ document.getElementById("pageView").innerHTML=`
+  <h2>Admin Panel</h2><div class="page-sub">Manage Bubble AI daily message limits.</div>
+  <div class="stats-grid">
+   <div class="stat-card"><div class="stat-label">Messages used today</div><div class="stat-value">${count}/9</div></div>
+   <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,9-count)}</div></div>
+  </div>
+  <div class="setting-card"><h3>Set daily usage</h3><p>Set how many messages have already been used today.</p>
+   <input class="setting-input" id="adminUsage" type="number" min="0" max="9" step="1" value="${count}">
+   <button class="primary-btn" onclick="adminSetUsage()">Save usage</button>
+  </div>
+  <div class="setting-card"><h3>Reset daily limit</h3><p>Reset today's usage to 0/9 messages.</p>
+   <button class="primary-btn" onclick="adminResetUsage()"><i data-lucide="refresh-ccw"></i> Clear daily limit</button>
+  </div>
+  <div class="setting-card"><h3>Admin session</h3><p>Administrator access is active for this browser tab session.</p>
+   <button class="danger-btn" onclick="adminLogout()"><i data-lucide="lock"></i> Lock Admin Panel</button>
+  </div>
+  <div class="setting-card"><h3>Daily limit configuration</h3><p>Current maximum: 9 messages per day.</p><p>Green: 0–3 · Yellow: 4–6 · Red: 7–9.</p></div>`;
+ renderIcons();
+}
+function adminSetUsage(){
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
+ const input=document.getElementById("adminUsage");if(!input)return;
+ const value=Number(input.value);
+ if(!Number.isInteger(value)||value<0||value>DAILY_LIMIT){toast("Enter a number between 0 and 9");return}
+ getDailyUsage();usage.builtin=value;usage.custom=0;saveUsage();
+ limitNoticeDismissed=false;updateLimitIndicator();renderAdminPanel();toast("Daily usage updated");
+}
+function adminResetUsage(){
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
+ if(!confirm("Reset today's message usage to 0/9?"))return;
+ getDailyUsage();usage.builtin=0;usage.custom=0;saveUsage();
+ limitNoticeDismissed=false;updateLimitIndicator();renderAdminPanel();toast("Daily limit cleared");
+}
+function adminLogout(){sessionStorage.removeItem(ADMIN_UNLOCKED_KEY);toast("Admin panel locked");showAdmin()}
+
+/* GENERAL */
+function getCurrentChat(){return chats.find(c=>c.id===currentChatId)}
+function toast(message){
+ const el=document.getElementById("toast");el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2300);
+}
+function renderIcons(){if(window.lucide)lucide.createIcons()}
+function toggleSidebar(){
+ const sidebar=document.getElementById("sidebar");
+ if(sidebar.classList.contains("open"))closeSidebar();
+ else{sidebar.classList.add("open");document.getElementById("menuBackdrop").classList.add("open")}
+}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open");document.getElementById("menuBackdrop").classList.remove("open")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
+document.addEventListener("click",e=>{
+ const sidebar=document.getElementById("sidebar");
+ if(sidebar.classList.contains("open")&&!sidebar.contains(e.target)&&!e.target.closest(".mobile-menu"))closeSidebar();
+});
+function greeting(){
+ const name=preferences.name.trim();
+ const greetings=["What's on your mind","What would you like to explore today","Ready for something new"];
+ const chosen=greetings[Math.floor(Math.random()*greetings.length)];
+ return name?`${chosen}, ${name}?`:`${chosen}?`;
+}
+function createChat(keepResearch=false){
+ const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};
+ chats.unshift(chat);currentChatId=chat.id;saveChats();
+ researchMode=keepResearch?researchMode:false;updateResearchButton();
+ showPage("chat");renderChatList();renderMessages();
+ document.getElementById("topTitle").textContent="New Chat";document.getElementById("prompt").focus();
+}
+function selectChat(id){
+ currentChatId=id;researchMode=false;updateResearchButton();showPage("chat");renderChatList();renderMessages();
+ const chat=getCurrentChat();document.getElementById("topTitle").textContent=chat?.title||"New Chat";closeSidebar();
+}
+function renderChatList(){
+ const list=document.getElementById("chatList");list.innerHTML="";
+ if(!chats.length){list.innerHTML='<div class="empty-history">No chats yet</div>';return}
+ chats.forEach(chat=>{
+  const b=document.createElement("button");b.className="chat-item"+(chat.id===currentChatId?" active":"");
+  b.textContent=chat.title||"New Chat";b.onclick=()=>selectChat(chat.id);list.appendChild(b);
+ });
+}
+function renderMessages(){
+ const box=document.getElementById("messages");const chat=getCurrentChat();box.innerHTML="";
+ if(!chat||!chat.messages.length){
+  const welcome=document.createElement("div");welcome.className="welcome";
+  welcome.innerHTML='<div class="welcome-logo"><i data-lucide="message-circle"></i></div><h1></h1><p>Ask anything. Explore ideas, get answers, write code and learn something new with Bubble AI.</p>';
+  welcome.querySelector("h1").textContent=greeting();box.appendChild(welcome);
+ }else chat.messages.forEach(m=>addMessageElement(m.role,m.content));
+ box.scrollTop=box.scrollHeight;renderIcons();
+}
+function renderChatTitle(){
+ const chat=getCurrentChat();if(!chat)return;
+ const first=chat.messages.find(m=>m.role==="user");
+ if(first&&chat.title==="New Chat"){
+  chat.title=first.content.slice(0,34)+(first.content.length>34?"…":"");
+  document.getElementById("topTitle").textContent=chat.title;renderChatList();
+ }
+ saveChats();
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* MARKDOWN */
+function renderMarkdown(text){
+ let source=String(text||"");const codeBlocks=[];const imageBlocks=[];
+ function saveImage(alt,url){
+  if(!/^https?:\/\//i.test(url))return "";
+  const id=imageBlocks.length;imageBlocks.push({alt,url});return `%%IMAGEBLOCK${id}%%`;
+ }
+ source=source.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,(match,alt,url)=>saveImage(alt,url));
+ source=source.replace(/(^|[\s(])(https?:\/\/[^\s<>"')]+\.(?:png|jpe?g|gif|webp|avif)(?:\?[^\s<>"')]*)?)/gi,(match,prefix,url)=>prefix+saveImage("Image",url));
+ source=source.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(m,lang,code)=>{
+  const id=codeBlocks.length;codeBlocks.push({lang:lang||"code",code});return `%%CODEBLOCK${id}%%`;
+ });
+ source=escapeHTML(source);
+ source=source.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>")
+ .replace(/^---+$/gm,"<hr>").replace(/\*\*(.*?)\*\*/gs,"<strong>$1</strong>").replace(/__(.*?)__/gs,"<strong>$1</strong>")
+ .replace(/\*(.*?)\*/gs,"<em>$1</em>").replace(/_(.*?)_/gs,"<em>$1</em>").replace(/~~(.*?)~~/gs,"<del>$1</del>")
+ .replace(/`([^`\n]+)`/g,"<code>$1</code>")
+ .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ const lines=source.split("\n");let out="",inUl=false,inOl=false,inQuote=false;
+ const closeLists=()=>{if(inUl){out+="</ul>";inUl=false}if(inOl){out+="</ol>";inOl=false}};
+ for(let i=0;i<lines.length;i++){
+  let line=lines[i];
+  if(/^\s*\|.*\|\s*$/.test(line)){
+   closeLists();let rows=[];
+   while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i]))rows.push(lines[i++]);i--;
+   rows=rows.filter(r=>!/^ *\|? *:?-{3,}/.test(r));
+   if(rows.length){
+    const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+    out+='<div class="table-wrap"><table>';
+    rows.forEach((r,index)=>{const tag=index===0?"th":"td";out+="<tr>"+cells(r).map(c=>`<${tag}>${c}</${tag}>`).join("")+"</tr>"});
+    out+="</table></div>";
+   }continue;
+  }
+  if(line.startsWith("%%CODEBLOCK")&&line.endsWith("%%")){
+   closeLists();if(inQuote){out+="</blockquote>";inQuote=false}
+   const id=Number(line.match(/\d+/)?.[0]);const b=codeBlocks[id];
+   if(b)out+=`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`;
+   continue;
+  }
+  if(line.startsWith("%%IMAGEBLOCK")&&line.endsWith("%%")){
+   closeLists();if(inQuote){out+="</blockquote>";inQuote=false}
+   const id=Number(line.match(/\d+/)?.[0]);const img=imageBlocks[id];if(img)out+=renderImageBlock(img);continue;
+  }
+  if(!line.trim()){closeLists();if(inQuote){out+="</blockquote>";inQuote=false}continue}
+  if(line.startsWith("&gt; ")){
+   closeLists();if(!inQuote){out+="<blockquote>";inQuote=true}
+   out+=line.replace(/^&gt; /,"")+"<br>";continue;
+  }else if(inQuote){out+="</blockquote>";inQuote=false}
+  if(/^[-*+] /.test(line)){if(inOl){out+="</ol>";inOl=false}if(!inUl){out+="<ul>";inUl=true}out+="<li>"+line.replace(/^[-*+] /,"")+"</li>";continue}
+  if(/^\d+\. /.test(line)){if(inUl){out+="</ul>";inUl=false}if(!inOl){out+="<ol>";inOl=true}out+="<li>"+line.replace(/^\d+\. /,"")+"</li>";continue}
+  closeLists();if(line==="<hr>")out+="<hr>";else out+="<p>"+line+"</p>";
+ }
+ closeLists();if(inQuote)out+="</blockquote>";
+ out=out.replace(/%%CODEBLOCK(\d+)%%/g,(m,id)=>{
+  const b=codeBlocks[Number(id)];return b?`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`:"";
+ });
+ out=out.replace(/%%IMAGEBLOCK(\d+)%%/g,(m,id)=>{const img=imageBlocks[Number(id)];return img?renderImageBlock(img):""});
+ return out;
+}
+function renderImageBlock(img){
+ const url=escapeHTML(img.url);const alt=escapeHTML(img.alt||"Image");
+ return `<figure class="image-result"><a href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.image-result').innerHTML='<div class=&quot;image-caption&quot;>This image could not be loaded. <a href=&quot;${url}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;>Try opening the original image</a></div>'"></a><figcaption class="image-caption">Image from the internet — not generated by Bubble AI.<br><a href="${url}" target="_blank" rel="noopener noreferrer">View original image</a></figcaption></figure>`;
+}
+function copyCode(button){
+ const code=button.closest(".code-wrap").querySelector("code").textContent;
+ navigator.clipboard.writeText(code).then(()=>toast("Code copied")).catch(()=>toast("Could not copy code"));
+}
+function addMessageElement(role,content){
+ const box=document.getElementById("messages");const welcome=box.querySelector(".welcome");if(welcome)welcome.remove();
+ const row=document.createElement("div");row.className="message";
+ const avatar=document.createElement("div");
+ if(role==="user"){avatar.className="avatar user";avatar.innerHTML='<i data-lucide="user"></i>'}
+ else{avatar.className="avatar assistant-avatar";avatar.innerHTML='<span class="bubble-b">B</span>'}
+ const main=document.createElement("div");main.className="message-main";main.dataset.rawMessage=content||"";
+ const body=document.createElement("div");body.className="message-content";body.innerHTML=renderMarkdown(content);main.appendChild(body);
+ const toolbar=document.createElement("div");toolbar.className="message-toolbar";
+ const copy=document.createElement("button");copy.className="message-action";copy.title="Copy";copy.setAttribute("aria-label","Copy message");copy.innerHTML='<i data-lucide="copy"></i>';
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(main.dataset.rawMessage||"");copy.innerHTML='<i data-lucide="check"></i>';renderIcons();toast("Copied");setTimeout(()=>{copy.innerHTML='<i data-lucide="copy"></i>';renderIcons()},1300)}
+  catch{toast("Could not copy message")}
+ };
+ const share=document.createElement("button");share.className="message-action";share.title="Share";share.setAttribute("aria-label","Share message");share.innerHTML='<i data-lucide="share-2"></i>';
+ share.onclick=async()=>{
+  const raw=main.dataset.rawMessage||"";
+  if(navigator.share){try{await navigator.share({title:"Bubble AI",text:raw})}catch(e){}}
+  else{try{await navigator.clipboard.writeText(raw);toast("Message copied to share")}catch{toast("Could not share message")}}
+ };
+ toolbar.append(copy,share);main.appendChild(toolbar);row.append(avatar,main);box.appendChild(row);renderIcons();box.scrollTop=box.scrollHeight;return row;
+}
+function updateAssistantMessage(row,content){
+ const main=row.querySelector(".message-main");main.dataset.rawMessage=content;
+ main.querySelector(".message-content").innerHTML=renderMarkdown(content);renderIcons();
+ document.getElementById("messages").scrollTop=document.getElementById("messages").scrollHeight;
+}
+function finalizeAssistantMessage(row,content){updateAssistantMessage(row,content)}
+function toggleResearchMode(){
+ const btn=document.getElementById("researchBtn");const composer=document.getElementById("composer");
+ const rect=btn.getBoundingClientRect();const parent=composer.getBoundingClientRect();
+ composer.style.setProperty("--wave-x",(rect.left+rect.width/2-parent.left)+"px");
+ composer.style.setProperty("--wave-y",(rect.top+rect.height/2-parent.top)+"px");
+ researchMode=!researchMode;composer.classList.toggle("wave-on",researchMode);updateResearchButton();
+}
+function updateResearchButton(){
+ const btn=document.getElementById("researchBtn");btn.classList.toggle("active",researchMode);
+ btn.innerHTML=researchMode?'<i data-lucide="search-check"></i> Research ON':'<i data-lucide="search"></i> Research';renderIcons();
+}
+
+/* INPUT */
+const prompt=document.getElementById("prompt");
+prompt.addEventListener("input",()=>{
+ if(prompt.value.length>MESSAGE_MAX_LENGTH)prompt.value=prompt.value.slice(0,MESSAGE_MAX_LENGTH);
+ document.getElementById("charCount").textContent=prompt.value.length+"/"+MESSAGE_MAX_LENGTH;
+ prompt.style.height="auto";prompt.style.height=Math.min(prompt.scrollHeight,180)+"px";
+});
+prompt.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(getTotalUsage()>=DAILY_LIMIT){updateLimitIndicator();return}sendMessage()}
+});
+
+/* DAILY LIMIT */
+function getDailyUsage(){
+ const today=getLocalDateKey();
+ if(usage.date!==today){
+  usage={date:today,builtin:0,custom:0,days:pruneWeeklyDays(normalizeWeeklyDays(usage.days))};
+  saveUsage();
+ }
+ usage.builtin=Number(usage.builtin)||0;usage.custom=Number(usage.custom)||0;
+ usage.days=pruneWeeklyDays(normalizeWeeklyDays(usage.days));
+ return usage;
+}
+function getTotalUsage(){const u=getDailyUsage();return u.builtin+u.custom}
+function getLimitColorClass(count){if(count<=3)return "limit-green";if(count<=6)return "limit-yellow";return "limit-red"}
+function recordUsage(custom){
+ getDailyUsage();
+ if(custom)usage.custom++;else usage.builtin++;
+ const today=getLocalDateKey();
+ usage.days[today]=(Number(usage.days[today])||0)+1;
+ saveUsage();updateLimitIndicator();
+ if(currentPage==="daily")renderDaily();
+}
+function updateLimitIndicator(){
+ const count=getTotalUsage();const percent=Math.min(100,count/DAILY_LIMIT*100);const color=getLimitColorClass(count);
+ const circle=document.getElementById("limitCircle");const circleText=document.getElementById("limitCircleText");
+ const colors={"limit-green":"#35c978","limit-yellow":"#f0c541","limit-red":"#f05252"};
+ if(circle){
+  circle.classList.remove("limit-green","limit-yellow","limit-red");circle.classList.add(color);
+  circle.style.background=`conic-gradient(${colors[color]} ${percent}%,#29293a ${percent}%)`;
+ }
+ if(circleText)circleText.textContent=`${count}/${DAILY_LIMIT}`;
+ const send=document.getElementById("sendBtn");if(send)send.disabled=count>=DAILY_LIMIT||isGenerating;
+ const notice=document.getElementById("limitNotice");
+ if(notice){if(count>=DAILY_LIMIT&&!limitNoticeDismissed)notice.style.display="flex";else notice.style.display="none"}
+ const fill=document.querySelector(".progress-fill");
+ if(fill){fill.style.width=percent+"%";fill.classList.remove("limit-green","limit-yellow","limit-red");fill.classList.add(color)}
+}
+function dismissLimitNotice(){limitNoticeDismissed=true;document.getElementById("limitNotice").style.display="none"}
+
+/* SEND MESSAGE */
+async function sendMessage(){
+ if(isGenerating)return;
+ const message=prompt.value.trim();if(!message)return;
+ if(message.length>MESSAGE_MAX_LENGTH){toast("Maximum message length is 250 characters.");return}
+ getDailyUsage();
+ if(getTotalUsage()>=DAILY_LIMIT){limitNoticeDismissed=false;updateLimitIndicator();toast("Daily message limit reached. Try again tomorrow.");return}
+ const customKey=sessionStorage.getItem(KEY_STORAGE)||"";
+ if(!getCurrentChat())createChat(true);
+ showPage("chat");const chat=getCurrentChat();
+ chat.messages.push({role:"user",content:message});recordUsage(!!customKey);
+ renderChatTitle();saveChats();addMessageElement("user",message);
+ prompt.value="";prompt.style.height="auto";document.getElementById("charCount").textContent="0/250";
+ isGenerating=true;updateLimitIndicator();
+ const assistantRow=addMessageElement("assistant","");let answer="";
+ try{
+  const history=chat.messages.slice(-40).map(m=>({role:m.role,content:m.content}));
+  const headers={"Content-Type":"application/json"};if(customKey)headers["x-groq-api-key"]=customKey;
+  const response=await fetch("/api/chat",{method:"POST",headers,body:JSON.stringify({messages:history,mode:researchMode?"research":"chat",userName:preferences.name,ecoLimit:preferences.ecoLimit})});
+  if(!response.ok){
+   let errorText="Request failed ("+response.status+")";
+   try{const data=await response.json();errorText=data?.error?.message||data?.reply||data?.message||errorText}catch{}
+   throw new Error(errorText);
+  }
+  if(!response.body)throw new Error("Streaming is not supported by this browser");
+  const reader=response.body.getReader();const decoder=new TextDecoder();let buffer="";
+  while(true){
+   const {value,done}=await reader.read();if(done)break;
+   buffer+=decoder.decode(value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";
+   for(const line of lines){
+    if(!line.startsWith("data:"))continue;
+    const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;
+    try{
+     const data=JSON.parse(raw);
+     const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";
+     if(typeof delta==="string"&&delta){answer+=delta;updateAssistantMessage(assistantRow,answer)}
+     if(data.error)throw new Error(data.error.message||"API error");
+    }catch(err){if(err instanceof SyntaxError)continue;throw err}
+   }
+  }
+  if(buffer.trim().startsWith("data:")){
+   const raw=buffer.trim().slice(5);
+   if(raw&&raw!=="[DONE]"){
+    try{const data=JSON.parse(raw);const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";if(typeof delta==="string"&&delta)answer+=delta}catch{}
+   }
+  }
+  if(!answer)throw new Error("The AI returned an empty response.");
+  finalizeAssistantMessage(assistantRow,answer);chat.messages.push({role:"assistant",content:answer});saveChats();
+ }catch(error){
+  const errorMessage="Sorry, something went wrong.\n\n"+(error.message||"Please try again later.");
+  updateAssistantMessage(assistantRow,errorMessage);chat.messages.push({role:"assistant",content:errorMessage});saveChats();
+ }finally{isGenerating=false;updateLimitIndicator();prompt.focus()}
+}
+
+/* PAGES */
+function showPage(page){
+ currentPage=page;const chatView=document.getElementById("chatView");const pageView=document.getElementById("pageView");
+ if(page==="chat"){
+  chatView.style.display="flex";pageView.style.display="none";renderMessages();renderChatList();closeSidebar();updateLimitIndicator();
+  const chat=getCurrentChat();document.getElementById("topTitle").textContent=chat?.title||"New Chat";return;
+ }
+ chatView.style.display="none";pageView.style.display="block";
+ if(page==="settings")renderSettings();
+ if(page==="daily")renderDaily();
+ if(page==="admin")showAdmin();
+ closeSidebar();renderIcons();
+}
+
+/* SETTINGS */
+function renderSettings(){
+ const key=sessionStorage.getItem(KEY_STORAGE)||"";
+ document.getElementById("topTitle").textContent="Settings";
+ document.getElementById("pageView").innerHTML=`
+ <h2>Settings</h2><div class="page-sub">Manage your Bubble AI preferences.</div>
+ <div class="setting-card"><h3>Appearance</h3><p>Choose how Bubble AI looks on your device.</p>
+  <select class="setting-input" id="themeSelect" onchange="changeTheme(this.value)">
+   <option value="dark" ${preferences.theme==="dark"?"selected":""}>Dark</option>
+   <option value="light" ${preferences.theme==="light"?"selected":""}>Light</option>
+   <option value="system" ${(!preferences.theme||preferences.theme==="system")?"selected":""}>System</option>
+  </select>
+ </div>
+ <div class="setting-card"><h3>Your name</h3><p>Bubble AI can use your name naturally in conversations and new chat greetings.</p>
+  <input class="setting-input" id="userName" maxlength="30" placeholder="Enter your name" value="${escapeHTML(preferences.name)}">
+  <button class="primary-btn" onclick="saveName()">Save name</button>
+ </div>
+ <div class="setting-card"><div class="setting-row"><div><h3>ECO Limit</h3><p>Reduce input tokens by sending less conversation history and shorten AI responses to save API usage.</p></div>
+  <input class="switch" id="ecoSwitch" type="checkbox" ${preferences.ecoLimit?"checked":""} onchange="toggleEcoLimit(this.checked)">
+ </div><p id="ecoStatus" style="margin-top:10px">${preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled."}</p></div>
+ <div class="setting-card"><h3>Groq API Key</h3><p>Use your own Groq API key. Your key is stored only in this browser session.</p>
+  <input class="setting-input" id="customKey" type="password" placeholder="gsk_..." value="${escapeHTML(key)}" autocomplete="off">
+  <button class="primary-btn" onclick="saveCustomKey()">Save API Key</button>
+  <button class="danger-btn" onclick="removeCustomKey()">Remove Key</button>
+ </div>
+ <div class="setting-card"><h3>Chat history</h3><p>Delete all locally saved conversations from this browser.</p><button class="danger-btn" onclick="deleteAllChats()">Delete all chats</button></div>
+ <div class="setting-card"><h3>About</h3><p>Bubble AI · Version 3.6</p></div>`;
+ renderIcons();
+}
+function saveName(){preferences.name=document.getElementById("userName").value.trim().slice(0,30);savePreferences();toast("Name saved");renderSettings()}
+function toggleEcoLimit(value){
+ preferences.ecoLimit=!!value;savePreferences();const status=document.getElementById("ecoStatus");
+ if(status)status.textContent=preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled.";
+ toast(preferences.ecoLimit?"ECO Limit enabled":"ECO Limit disabled");
+}
+function saveCustomKey(){
+ const key=document.getElementById("customKey").value.trim();if(!key){toast("Enter an API key");return}
+ sessionStorage.setItem(KEY_STORAGE,key);toast("Custom API key saved for this session");renderSettings();
+}
+function removeCustomKey(){sessionStorage.removeItem(KEY_STORAGE);toast("Custom API key removed");renderSettings()}
+function deleteAllChats(){
+ if(!confirm("Delete all chats? This cannot be undone."))return;
+ chats=[];currentChatId=null;saveChats();createChat();toast("All chats deleted");
+}
+
+/* WEEKLY DAILY PAGE */
+function renderDaily(){
+ getDailyUsage();
+ const builtin=usage.builtin||0;const custom=usage.custom||0;const total=builtin+custom;
+ const percent=Math.min(100,total/DAILY_LIMIT*100);const color=getLimitColorClass(total);
+ const today=new Date();const week=[];
+ for(let i=6;i>=0;i--){
+  const date=new Date(today);date.setDate(today.getDate()-i);
+  const key=getLocalDateKey(date);
+  week.push({key,date,count:Number(usage.days[key])||0});
+ }
+ const weeklyTotal=week.reduce((sum,d)=>sum+d.count,0);
+ const average=(weeklyTotal/7).toFixed(1);
+ const maxCount=Math.max(DAILY_LIMIT,...week.map(d=>d.count));
+ let chart="";
+ week.forEach(day=>{
+  const height=day.count===0?2:Math.max(4,day.count/maxCount*100);
+  const dayName=new Intl.DateTimeFormat("en",{weekday:"short"}).format(day.date);
+  const dateLabel=new Intl.DateTimeFormat("en",{day:"2-digit",month:"short"}).format(day.date);
+  chart+=`<div class="chart-col">
+   <div class="chart-value">${day.count}</div>
+   <div class="chart-track"><div class="chart-bar ${getLimitColorClass(day.count)}" style="height:${height}%"></div></div>
+   <div><div class="chart-label">${dayName}</div><div class="chart-date">${dateLabel}</div></div>
+  </div>`;
+ });
+ document.getElementById("topTitle").textContent="Daily Limit";
+ document.getElementById("pageView").innerHTML=`
+ <h2>Daily Limit</h2>
+ <div class="page-sub">Your local usage statistics. Usage is stored in this browser.</div>
+ <div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Messages used today</div>
+   <div class="stat-value">${total}<span style="font-size:13px;color:var(--muted)"> / ${DAILY_LIMIT}</span></div>
+   <div class="progress"><div class="progress-fill ${color}" style="width:${percent}%"></div></div>
+  </div>
+  <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,DAILY_LIMIT-total)}</div><div class="stat-label" style="margin-top:8px">Resets every day</div></div>
+ </div>
+ <div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">Messages this week</div><div class="stat-value">${weeklyTotal}</div></div>
+  <div class="stat-card"><div class="stat-label">Daily average</div><div class="stat-value">${average}</div></div>
+ </div>
+ <div class="setting-card" style="margin-top:12px"><h3>Usage breakdown</h3>
+  <p>Built-in API: ${builtin} · Custom API: ${custom}</p><p>Both counters share the same daily limit of 9 messages.</p>
+ </div>
+ <div class="setting-card"><h3>Last 7 days</h3><p>Messages sent on each calendar day, including days with zero messages.</p>
+  <div class="chart">${chart}</div>
+ </div>
+ <div class="setting-card"><h3>About Daily Limit</h3>
+  <p>The daily limit is 9 messages across built-in and custom API keys. Usage is stored locally in this browser and resets each day.</p>
+  <p>Green: 0–3 messages · Yellow: 4–6 messages · Red: 7–9 messages.</p>
+ </div>`;
+ renderIcons();
+}
+
+/* INITIALIZATION */
+function updateInitialView(){
+ if(!chats.length){
+  const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};
+  chats.push(chat);currentChatId=chat.id;saveChats();
+ }
+ applyTheme();
+ if(sessionStorage.getItem(ADMIN_VISIBLE_KEY)==="true")document.getElementById("adminNav").style.display="flex";
+ renderChatList();renderMessages();renderIcons();updateLimitIndicator();
+}
+updateInitialView();
+</script>
+</body>
+</html>
