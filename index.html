@@ -10,7 +10,8 @@
 :root{--bg:#0b0b12;--panel:#11111b;--panel2:#181824;--border:#292938;--text:#f4f4fa;--muted:#9292a7;--accent:#8b7cff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;height:100dvh;overflow:hidden}
-button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
 .app{height:100dvh;display:flex;overflow:hidden}
 .sidebar{width:260px;flex-shrink:0;background:#0e0e17;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:17px;gap:12px;transition:transform .25s ease;z-index:12}
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:750;padding:5px 3px 17px}
@@ -45,9 +46,12 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .avatar svg{width:16px;height:16px}
 .message-main{min-width:0;flex:1}
 .message-content{font-size:14px;line-height:1.75;overflow-wrap:anywhere}
-.message-content p{margin:0 0 12px}.message-content p:last-child{margin-bottom:0}
+.message-content p{margin:0 0 12px}
+.message-content p:last-child{margin-bottom:0}
 .message-content h1,.message-content h2,.message-content h3{line-height:1.3;margin:20px 0 9px}
-.message-content h1{font-size:23px}.message-content h2{font-size:19px}.message-content h3{font-size:16px}
+.message-content h1{font-size:23px}
+.message-content h2{font-size:19px}
+.message-content h3{font-size:16px}
 .message-content ul,.message-content ol{padding-left:23px;margin:8px 0 14px}
 .message-content li{margin:4px 0}
 .message-content blockquote{border-left:3px solid var(--accent);margin:12px 0;padding:5px 13px;color:#bdbdce}
@@ -84,7 +88,8 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .send-area{display:flex;align-items:center;gap:9px}
 .char-count{font-size:10px;color:var(--muted);white-space:nowrap}
 .send-btn{width:34px;height:34px;border:0;border-radius:10px;background:#8173ed;color:white;display:grid;place-items:center}
-.send-btn:hover{background:#9589ff}.send-btn:disabled{opacity:.45;cursor:not-allowed}
+.send-btn:hover{background:#9589ff}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
 .send-btn svg{width:16px;height:16px}
 .disclaimer{text-align:center;color:#69697e;font-size:10px;margin-top:9px}
 .page{width:100%;max-width:850px;padding:35px 25px;overflow-y:auto}
@@ -106,7 +111,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .stat-label{font-size:11px;color:var(--muted)}
 .stat-value{font-size:25px;font-weight:700;margin-top:8px}
 .progress{height:7px;background:#29293a;border-radius:10px;overflow:hidden;margin-top:12px}
-.progress-fill{height:100%;background:#8173ed;border-radius:10px;transition:width .2s}
+.progress-fill{height:100%;background:#8173ed;border-radius:10px;transition:width .2s,background .2s}
 .chart{height:145px;display:flex;align-items:flex-end;gap:8px;padding-top:15px}
 .chart-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
 .chart-bar{width:100%;max-width:28px;background:#8173ed;border-radius:5px 5px 2px 2px;min-height:2px}
@@ -114,11 +119,39 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#252536;border:1px solid #414157;color:white;padding:10px 15px;border-radius:9px;font-size:12px;z-index:30;display:none}
 .empty-history{font-size:11px;color:var(--muted);padding:10px}
 .image-result{margin:13px 0 17px;max-width:560px}
-.image-result img{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:12px;border:1px solid var(--border);background:#151520}
+.image-result img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:#151520}
 .image-caption{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}
 .image-caption a{color:#aaa0ff}
-.image-loading{color:var(--muted);font-size:11px;margin:8px 0}
 .menu-backdrop{display:none}
+
+/* Daily limit */
+.progress-fill.limit-blue,.chart-bar.limit-blue{background:#3995ff}
+.progress-fill.limit-green,.chart-bar.limit-green{background:#35c978}
+.progress-fill.limit-yellow,.chart-bar.limit-yellow{background:#f0c541}
+.progress-fill.limit-red,.chart-bar.limit-red{background:#f05252}
+
+.limit-circle{
+ width:34px;height:34px;flex-shrink:0;border-radius:50%;
+ border:2px solid #3995ff;
+ background:conic-gradient(#3995ff 0%,#29293a 0%);
+ color:white;display:grid;place-items:center;padding:0;
+ position:relative;font-size:8px;font-weight:800;
+}
+.limit-circle::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#151520}
+.limit-circle span{position:relative;z-index:1}
+.limit-circle.limit-green{border-color:#35c978}
+.limit-circle.limit-yellow{border-color:#f0c541}
+.limit-circle.limit-red{border-color:#f05252}
+
+.limit-notice{
+ display:flex;justify-content:space-between;align-items:center;gap:10px;
+ padding:10px 13px;margin-bottom:9px;border:1px solid #71383e;
+ background:#321c23;color:#ffabb2;border-radius:10px;font-size:12px;
+}
+.limit-notice span{display:flex;align-items:center;gap:8px}
+.limit-notice svg{width:15px;height:15px;flex-shrink:0}
+.limit-notice button{background:transparent;border:0;color:#ffabb2;padding:3px;display:grid;place-items:center}
+
 @media(max-width:700px){
  .sidebar{position:fixed;z-index:12;top:0;bottom:0;left:0;transform:translateX(-105%);box-shadow:10px 0 35px #0008}
  .sidebar.open{transform:translateX(0)}
@@ -136,57 +169,73 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 </style>
 </head>
 <body>
+
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeSidebar()"></div>
+
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-icon"><i data-lucide="bubble"></i></div> Bubble AI</div>
-  <button class="side-btn" onclick="createChat()"><i data-lucide="plus"></i> New Chat</button>
-  <div class="side-section">YOUR CHATS</div>
-  <div class="chat-list" id="chatList"></div>
-  <div class="sidebar-bottom">
-    <button class="side-link" onclick="showPage('daily')"><i data-lucide="chart-no-axes-column"></i> Daily Limit</button>
-    <button class="side-link" onclick="showPage('settings')"><i data-lucide="settings"></i> Settings</button>
-    <button class="side-link" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')"><i data-lucide="newspaper"></i> NEWS</button>
-  </div>
+ <div class="brand"><div class="brand-icon"><i data-lucide="bubble"></i></div> Bubble AI</div>
+ <button class="side-btn" onclick="createChat()"><i data-lucide="plus"></i> New Chat</button>
+ <div class="side-section">YOUR CHATS</div>
+ <div class="chat-list" id="chatList"></div>
+ <div class="sidebar-bottom">
+  <button class="side-link" onclick="showPage('daily')"><i data-lucide="chart-no-axes-column"></i> Daily Limit</button>
+  <button class="side-link" onclick="showPage('settings')"><i data-lucide="settings"></i> Settings</button>
+  <button class="side-link" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')"><i data-lucide="newspaper"></i> NEWS</button>
+ </div>
 </aside>
+
 <main class="main">
-  <header class="topbar">
-    <div class="top-left">
-      <button class="icon-btn mobile-menu" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
-      <div class="top-title" id="topTitle">New Chat</div>
-    </div>
-    <div class="top-actions">
-      <span class="model-label">GPT · Groq</span>
-      <button class="icon-btn" title="New chat" onclick="createChat()"><i data-lucide="square-pen"></i></button>
-    </div>
-  </header>
-  <section class="content" id="chatView">
-    <div class="messages" id="messages"></div>
-    <div class="composer-area">
-      <div class="composer" id="composer">
-        <div class="composer-inner">
-          <textarea id="prompt" maxlength="350" placeholder="Message Bubble AI..." rows="1"></textarea>
-          <div class="composer-bottom">
-            <div class="composer-tools">
-              <button class="tool-btn" id="researchBtn" onclick="toggleResearchMode()"><i data-lucide="search"></i> Research</button>
-            </div>
-            <div class="send-area">
-              <span class="char-count" id="charCount">0/350</span>
-              <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send"><i data-lucide="arrow-up"></i></button>
-            </div>
-          </div>
-        </div>
+ <header class="topbar">
+  <div class="top-left">
+   <button class="icon-btn mobile-menu" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+   <div class="top-title" id="topTitle">New Chat</div>
+  </div>
+  <div class="top-actions">
+   <span class="model-label">GPT · Groq</span>
+   <button class="icon-btn" title="New chat" onclick="createChat()"><i data-lucide="square-pen"></i></button>
+  </div>
+ </header>
+
+ <section class="content" id="chatView">
+  <div class="messages" id="messages"></div>
+  <div class="composer-area">
+   <div class="limit-notice" id="limitNotice" style="display:none">
+    <span><i data-lucide="alert-circle"></i> Daily message limit reached (20/20)</span>
+    <button onclick="dismissLimitNotice()" title="Dismiss"><i data-lucide="x"></i></button>
+   </div>
+
+   <div class="composer" id="composer">
+    <div class="composer-inner">
+     <textarea id="prompt" maxlength="250" placeholder="Message Bubble AI..." rows="1"></textarea>
+     <div class="composer-bottom">
+      <div class="composer-tools">
+       <button class="tool-btn" id="researchBtn" onclick="toggleResearchMode()"><i data-lucide="search"></i> Research</button>
       </div>
-      <div class="disclaimer">Bubble AI can make mistakes. Check important information.</div>
+      <div class="send-area">
+       <span class="char-count" id="charCount">0/250</span>
+       <button class="limit-circle" id="limitCircle" onclick="showPage('daily')" title="Daily message limit">
+        <span id="limitCircleText">0/20</span>
+       </button>
+       <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send"><i data-lucide="arrow-up"></i></button>
+      </div>
+     </div>
     </div>
-  </section>
-  <section class="page" id="pageView" style="display:none"></section>
+   </div>
+   <div class="disclaimer">Bubble AI can make mistakes. Check important information.</div>
+  </div>
+ </section>
+
+ <section class="page" id="pageView" style="display:none"></section>
 </main>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-const DAILY_LIMIT=300;
+const DAILY_LIMIT=20;
+const MESSAGE_MAX_LENGTH=250;
+
 const CHAT_STORAGE="bubble_chats_v35";
 const USAGE_STORAGE="bubble_usage_v35";
 const KEY_STORAGE="bubble_groq_key";
@@ -199,28 +248,82 @@ let isGenerating=false;
 let currentPage="chat";
 let usage=loadUsage();
 let preferences=loadPreferences();
+let limitNoticeDismissed=false;
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function loadChats(){try{const d=JSON.parse(localStorage.getItem(CHAT_STORAGE)||"[]");return Array.isArray(d)?d:[]}catch{return []}}
-function saveChats(){localStorage.setItem(CHAT_STORAGE,JSON.stringify(chats))}
-function loadUsage(){try{let u=JSON.parse(localStorage.getItem(USAGE_STORAGE)||"{}");if(u.date!==new Date().toLocaleDateString())u={date:new Date().toLocaleDateString(),builtin:0,custom:0,days:u.days||[]};if(!Array.isArray(u.days))u.days=[];return u}catch{return{date:new Date().toLocaleDateString(),builtin:0,custom:0,days:[]}}}
-function saveUsage(){localStorage.setItem(USAGE_STORAGE,JSON.stringify(usage))}
-function loadPreferences(){try{return{ name:"",ecoLimit:false,...JSON.parse(localStorage.getItem(PREF_STORAGE)||"{}")}}catch{return{name:"",ecoLimit:false}}}
-function savePreferences(){localStorage.setItem(PREF_STORAGE,JSON.stringify(preferences))}
-function getCurrentChat(){return chats.find(c=>c.id===currentChatId)}
-function toast(message){const el=document.getElementById("toast");el.textContent=message;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2300)}
-function renderIcons(){if(window.lucide)lucide.createIcons()}
+
+function loadChats(){
+ try{
+  const d=JSON.parse(localStorage.getItem(CHAT_STORAGE)||"[]");
+  return Array.isArray(d)?d:[];
+ }catch{return []}
+}
+
+function saveChats(){
+ localStorage.setItem(CHAT_STORAGE,JSON.stringify(chats));
+}
+
+function loadUsage(){
+ try{
+  let u=JSON.parse(localStorage.getItem(USAGE_STORAGE)||"{}");
+  if(u.date!==new Date().toLocaleDateString()){
+   u={date:new Date().toLocaleDateString(),builtin:0,custom:0,days:u.days||[]};
+  }
+  if(!Array.isArray(u.days))u.days=[];
+  return u;
+ }catch{
+  return{date:new Date().toLocaleDateString(),builtin:0,custom:0,days:[]};
+ }
+}
+
+function saveUsage(){
+ localStorage.setItem(USAGE_STORAGE,JSON.stringify(usage));
+}
+
+function loadPreferences(){
+ try{
+  return{name:"",ecoLimit:false,...JSON.parse(localStorage.getItem(PREF_STORAGE)||"{}")};
+ }catch{return{name:"",ecoLimit:false}}
+}
+
+function savePreferences(){
+ localStorage.setItem(PREF_STORAGE,JSON.stringify(preferences));
+}
+
+function getCurrentChat(){
+ return chats.find(c=>c.id===currentChatId);
+}
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",2300);
+}
+
+function renderIcons(){
+ if(window.lucide)lucide.createIcons();
+}
 
 function toggleSidebar(){
  const sidebar=document.getElementById("sidebar");
  if(sidebar.classList.contains("open"))closeSidebar();
- else{sidebar.classList.add("open");document.getElementById("menuBackdrop").classList.add("open")}
+ else{
+  sidebar.classList.add("open");
+  document.getElementById("menuBackdrop").classList.add("open");
+ }
 }
+
 function closeSidebar(){
  document.getElementById("sidebar").classList.remove("open");
  document.getElementById("menuBackdrop").classList.remove("open");
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeSidebar();
+});
+
 document.addEventListener("click",e=>{
  const sidebar=document.getElementById("sidebar");
  if(sidebar.classList.contains("open")&&!sidebar.contains(e.target)&&!e.target.closest(".mobile-menu"))closeSidebar();
@@ -232,160 +335,333 @@ function greeting(){
  const chosen=greetings[Math.floor(Math.random()*greetings.length)];
  return name?`${chosen}, ${name}?`:`${chosen}?`;
 }
+
 function createChat(keepResearch=false){
  const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};
- chats.unshift(chat);currentChatId=chat.id;
- saveChats();researchMode=keepResearch?researchMode:false;
- updateResearchButton();showPage("chat");renderChatList();renderMessages();
+ chats.unshift(chat);
+ currentChatId=chat.id;
+ saveChats();
+ researchMode=keepResearch?researchMode:false;
+ updateResearchButton();
+ showPage("chat");
+ renderChatList();
+ renderMessages();
  document.getElementById("topTitle").textContent="New Chat";
  document.getElementById("prompt").focus();
 }
+
 function selectChat(id){
- currentChatId=id;researchMode=false;updateResearchButton();
- showPage("chat");renderChatList();renderMessages();
+ currentChatId=id;
+ researchMode=false;
+ updateResearchButton();
+ showPage("chat");
+ renderChatList();
+ renderMessages();
  const chat=getCurrentChat();
  document.getElementById("topTitle").textContent=chat?.title||"New Chat";
  closeSidebar();
 }
+
 function renderChatList(){
- const list=document.getElementById("chatList");list.innerHTML="";
- if(!chats.length){list.innerHTML='<div class="empty-history">No chats yet</div>';return}
+ const list=document.getElementById("chatList");
+ list.innerHTML="";
+ if(!chats.length){
+  list.innerHTML='<div class="empty-history">No chats yet</div>';
+  return;
+ }
  chats.forEach(chat=>{
   const b=document.createElement("button");
   b.className="chat-item"+(chat.id===currentChatId?" active":"");
-  b.textContent=chat.title||"New Chat";b.onclick=()=>selectChat(chat.id);list.appendChild(b);
+  b.textContent=chat.title||"New Chat";
+  b.onclick=()=>selectChat(chat.id);
+  list.appendChild(b);
  });
 }
+
 function renderMessages(){
- const box=document.getElementById("messages");const chat=getCurrentChat();box.innerHTML="";
+ const box=document.getElementById("messages");
+ const chat=getCurrentChat();
+ box.innerHTML="";
+
  if(!chat||!chat.messages.length){
-  const welcome=document.createElement("div");welcome.className="welcome";
+  const welcome=document.createElement("div");
+  welcome.className="welcome";
   welcome.innerHTML='<div class="welcome-logo"><i data-lucide="message-circle"></i></div><h1></h1><p>Ask anything. Explore ideas, get answers, write code and learn something new with Bubble AI.</p>';
-  welcome.querySelector("h1").textContent=greeting();box.appendChild(welcome);
+  welcome.querySelector("h1").textContent=greeting();
+  box.appendChild(welcome);
  }else{
   chat.messages.forEach(m=>{
-   const row=addMessageElement(m.role,m.content);
-   if(m.role==="assistant")resolveImages(row,m.content);
+   addMessageElement(m.role,m.content);
   });
  }
- box.scrollTop=box.scrollHeight;renderIcons();
+
+ box.scrollTop=box.scrollHeight;
+ renderIcons();
 }
+
 function renderChatTitle(){
- const chat=getCurrentChat();if(!chat)return;
+ const chat=getCurrentChat();
+ if(!chat)return;
  const first=chat.messages.find(m=>m.role==="user");
  if(first&&chat.title==="New Chat"){
   chat.title=first.content.slice(0,34)+(first.content.length>34?"…":"");
-  document.getElementById("topTitle").textContent=chat.title;renderChatList();
+  document.getElementById("topTitle").textContent=chat.title;
+  renderChatList();
  }
  saveChats();
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
 function renderMarkdown(text){
- let source=String(text||"");const codeBlocks=[];
- source=source.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(m,lang,code)=>{const id=codeBlocks.length;codeBlocks.push({lang:lang||"code",code});return`%%CODEBLOCK${id}%%`});
+ let source=String(text||"");
+ const codeBlocks=[];
+ const imageBlocks=[];
+
+ function saveImage(alt,url){
+  if(!/^https?:\/\//i.test(url))return "";
+  const id=imageBlocks.length;
+  imageBlocks.push({alt,url});
+  return `%%IMAGEBLOCK${id}%%`;
+ }
+
+ // Markdown images
+ source=source.replace(
+  /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,
+  (match,alt,url)=>saveImage(alt,url)
+ );
+
+ // Direct image links
+ source=source.replace(
+  /(^|[\s(])(https?:\/\/[^\s<>"')]+\.(?:png|jpe?g|gif|webp|avif)(?:\?[^\s<>"')]*)?)/gi,
+  (match,prefix,url)=>prefix+saveImage("Image",url)
+ );
+
+ source=source.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(m,lang,code)=>{
+  const id=codeBlocks.length;
+  codeBlocks.push({lang:lang||"code",code});
+  return`%%CODEBLOCK${id}%%`;
+ });
+
  source=escapeHTML(source);
- source=source.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>")
- .replace(/\*\*(.*?)\*\*/gs,"<strong>$1</strong>").replace(/__(.*?)__/gs,"<strong>$1</strong>")
- .replace(/\*(.*?)\*/gs,"<em>$1</em>").replace(/_(.*?)_/gs,"<em>$1</em>").replace(/~~(.*?)~~/gs,"<del>$1</del>")
+
+ source=source
+ .replace(/^### (.*)$/gm,"<h3>$1</h3>")
+ .replace(/^## (.*)$/gm,"<h2>$1</h2>")
+ .replace(/^# (.*)$/gm,"<h1>$1</h1>")
+ .replace(/\*\*(.*?)\*\*/gs,"<strong>$1</strong>")
+ .replace(/__(.*?)__/gs,"<strong>$1</strong>")
+ .replace(/\*(.*?)\*/gs,"<em>$1</em>")
+ .replace(/_(.*?)_/gs,"<em>$1</em>")
+ .replace(/~~(.*?)~~/gs,"<del>$1</del>")
  .replace(/`([^`\n]+)`/g,"<code>$1</code>")
  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
- const lines=source.split("\n");let out="",inUl=false,inOl=false,inQuote=false;
- const closeLists=()=>{if(inUl){out+="</ul>";inUl=false}if(inOl){out+="</ol>";inOl=false}};
+
+ const lines=source.split("\n");
+ let out="",inUl=false,inOl=false,inQuote=false;
+
+ const closeLists=()=>{
+  if(inUl){out+="</ul>";inUl=false}
+  if(inOl){out+="</ol>";inOl=false}
+ };
+
  for(let i=0;i<lines.length;i++){
   let line=lines[i];
+
   if(/^\s*\|.*\|\s*$/.test(line)){
-   closeLists();let rows=[];while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i]))rows.push(lines[i++]);i--;
+   closeLists();
+   let rows=[];
+   while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i]))rows.push(lines[i++]);
+   i--;
    rows=rows.filter(r=>!/^ *\|? *:?-{3,}/.test(r));
-   if(rows.length){const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());out+='<div class="table-wrap"><table>';rows.forEach((r,index)=>{const tag=index===0?"th":"td";out+="<tr>"+cells(r).map(c=>`<${tag}>${c}</${tag}>`).join("")+"</tr>"});out+="</table></div>"}continue;
-  }
-  if(line.startsWith("%%CODEBLOCK")&&line.endsWith("%%")){
-   closeLists();if(inQuote){out+="</blockquote>";inQuote=false}
-   const id=Number(line.match(/\d+/)?.[0]);const b=codeBlocks[id];
-   if(b)out+=`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`;
+   if(rows.length){
+    const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+    out+='<div class="table-wrap"><table>';
+    rows.forEach((r,index)=>{
+     const tag=index===0?"th":"td";
+     out+="<tr>"+cells(r).map(c=>`<${tag}>${c}</${tag}>`).join("")+"</tr>";
+    });
+    out+="</table></div>";
+   }
    continue;
   }
-  if(!line.trim()){closeLists();if(inQuote){out+="</blockquote>";inQuote=false}continue}
-  if(line.startsWith("&gt; ")){closeLists();if(!inQuote){out+="<blockquote>";inQuote=true}out+=line.replace(/^&gt; /,"")+"<br>";continue}else if(inQuote){out+="</blockquote>";inQuote=false}
-  if(/^[-*+] /.test(line)){if(inOl){out+="</ol>";inOl=false}if(!inUl){out+="<ul>";inUl=true}out+="<li>"+line.replace(/^[-*+] /,"")+"</li>";continue}
-  if(/^\d+\. /.test(line)){if(inUl){out+="</ul>";inUl=false}if(!inOl){out+="<ol>";inOl=true}out+="<li>"+line.replace(/^\d+\. /,"")+"</li>";continue}
-  closeLists();out+="<p>"+line+"</p>";
+
+  if(line.startsWith("%%CODEBLOCK")&&line.endsWith("%%")){
+   closeLists();
+   if(inQuote){out+="</blockquote>";inQuote=false}
+   const id=Number(line.match(/\d+/)?.[0]);
+   const b=codeBlocks[id];
+   if(b){
+    out+=`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`;
+   }
+   continue;
+  }
+
+  if(!line.trim()){
+   closeLists();
+   if(inQuote){out+="</blockquote>";inQuote=false}
+   continue;
+  }
+
+  if(line.startsWith("&gt; ")){
+   closeLists();
+   if(!inQuote){out+="<blockquote>";inQuote=true}
+   out+=line.replace(/^&gt; /,"")+"<br>";
+   continue;
+  }else if(inQuote){
+   out+="</blockquote>";
+   inQuote=false;
+  }
+
+  if(/^[-*+] /.test(line)){
+   if(inOl){out+="</ol>";inOl=false}
+   if(!inUl){out+="<ul>";inUl=true}
+   out+="<li>"+line.replace(/^[-*+] /,"")+"</li>";
+   continue;
+  }
+
+  if(/^\d+\. /.test(line)){
+   if(inUl){out+="</ul>";inUl=false}
+   if(!inOl){out+="<ol>";inOl=true}
+   out+="<li>"+line.replace(/^\d+\. /,"")+"</li>";
+   continue;
+  }
+
+  closeLists();
+  out+="<p>"+line+"</p>";
  }
- closeLists();if(inQuote)out+="</blockquote>";
- return out.replace(/%%CODEBLOCK(\d+)%%/g,(m,id)=>{const b=codeBlocks[Number(id)];return b?`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`:""});
+
+ closeLists();
+ if(inQuote)out+="</blockquote>";
+
+ out=out.replace(/%%CODEBLOCK(\d+)%%/g,(m,id)=>{
+  const b=codeBlocks[Number(id)];
+  return b?`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`:"";
+ });
+
+ out=out.replace(/%%IMAGEBLOCK(\d+)%%/g,(m,id)=>{
+  const img=imageBlocks[Number(id)];
+  if(!img)return "";
+  const url=escapeHTML(img.url);
+  const alt=escapeHTML(img.alt||"Image");
+
+  return `<figure class="image-result">
+   <a href="${url}" target="_blank" rel="noopener noreferrer">
+    <img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">
+   </a>
+   <figcaption class="image-caption">
+    Image from the internet — not generated by Bubble AI.
+    <br><a href="${url}" target="_blank" rel="noopener noreferrer">View original image</a>
+   </figcaption>
+  </figure>`;
+ });
+
+ return out;
 }
+
 function copyCode(button){
  const code=button.closest(".code-wrap").querySelector("code").textContent;
  navigator.clipboard.writeText(code).then(()=>toast("Code copied")).catch(()=>toast("Could not copy code"));
 }
+
 function addMessageElement(role,content){
- const box=document.getElementById("messages");const welcome=box.querySelector(".welcome");if(welcome)welcome.remove();
- const row=document.createElement("div");row.className="message";
- const avatar=document.createElement("div");avatar.className="avatar"+(role==="user"?" user":"");
+ const box=document.getElementById("messages");
+ const welcome=box.querySelector(".welcome");
+ if(welcome)welcome.remove();
+
+ const row=document.createElement("div");
+ row.className="message";
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar"+(role==="user"?" user":"");
  avatar.innerHTML=role==="user"?'<i data-lucide="user"></i>':'<i data-lucide="bubble"></i>';
- const main=document.createElement("div");main.className="message-main";main.dataset.rawMessage=content||"";
- const body=document.createElement("div");body.className="message-content";body.innerHTML=renderMarkdown(content);main.appendChild(body);
- const toolbar=document.createElement("div");toolbar.className="message-toolbar";
- const copy=document.createElement("button");copy.className="message-action";copy.title="Copy";copy.setAttribute("aria-label","Copy message");copy.innerHTML='<i data-lucide="copy"></i>';
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(main.dataset.rawMessage||"");copy.innerHTML='<i data-lucide="check"></i>';renderIcons();toast("Copied");setTimeout(()=>{copy.innerHTML='<i data-lucide="copy"></i>';renderIcons()},1300)}catch{toast("Could not copy message")}};
- const share=document.createElement("button");share.className="message-action";share.title="Share";share.setAttribute("aria-label","Share message");share.innerHTML='<i data-lucide="share-2"></i>';
- share.onclick=async()=>{const raw=main.dataset.rawMessage||"";if(navigator.share){try{await navigator.share({title:"Bubble AI",text:raw})}catch(e){}}else{try{await navigator.clipboard.writeText(raw);toast("Message copied to share")}catch{toast("Could not share message")}}};
- toolbar.append(copy,share);main.appendChild(toolbar);row.append(avatar,main);box.appendChild(row);renderIcons();box.scrollTop=box.scrollHeight;return row;
-}
-function updateAssistantMessage(row,content){
- const main=row.querySelector(".message-main");main.dataset.rawMessage=content;
- main.querySelector(".message-content").innerHTML=renderMarkdown(content);
- renderIcons();document.getElementById("messages").scrollTop=document.getElementById("messages").scrollHeight;
+
+ const main=document.createElement("div");
+ main.className="message-main";
+ main.dataset.rawMessage=content||"";
+
+ const body=document.createElement("div");
+ body.className="message-content";
+ body.innerHTML=renderMarkdown(content);
+ main.appendChild(body);
+
+ const toolbar=document.createElement("div");
+ toolbar.className="message-toolbar";
+
+ const copy=document.createElement("button");
+ copy.className="message-action";
+ copy.title="Copy";
+ copy.setAttribute("aria-label","Copy message");
+ copy.innerHTML='<i data-lucide="copy"></i>';
+
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(main.dataset.rawMessage||"");
+   copy.innerHTML='<i data-lucide="check"></i>';
+   renderIcons();
+   toast("Copied");
+   setTimeout(()=>{
+    copy.innerHTML='<i data-lucide="copy"></i>';
+    renderIcons();
+   },1300);
+  }catch{toast("Could not copy message")}
+ };
+
+ const share=document.createElement("button");
+ share.className="message-action";
+ share.title="Share";
+ share.setAttribute("aria-label","Share message");
+ share.innerHTML='<i data-lucide="share-2"></i>';
+
+ share.onclick=async()=>{
+  const raw=main.dataset.rawMessage||"";
+  if(navigator.share){
+   try{await navigator.share({title:"Bubble AI",text:raw})}catch(e){}
+  }else{
+   try{
+    await navigator.clipboard.writeText(raw);
+    toast("Message copied to share");
+   }catch{toast("Could not share message")}
+  }
+ };
+
+ toolbar.append(copy,share);
+ main.appendChild(toolbar);
+ row.append(avatar,main);
+ box.appendChild(row);
+ renderIcons();
+ box.scrollTop=box.scrollHeight;
+ return row;
 }
 
-async function resolveImages(row,content){
- const main=row.querySelector(".message-main");const body=main.querySelector(".message-content");
- const matches=[...String(content).matchAll(/\[\[BUBBLE_IMAGE:\s*(.*?)\s*\]\]/g)].slice(0,2);
- if(!matches.length)return;
- let html=body.innerHTML;
- for(let i=0;i<matches.length;i++){
-  const marker=escapeHTML(matches[i][0]);
-  const placeholder=`<div class="image-loading" data-image-slot="${i}">Searching for an image...</div>`;
-  html=html.replace(marker,placeholder);
- }
- body.innerHTML=html;
- for(let i=0;i<matches.length;i++){
-  const query=matches[i][1].trim();
-  const slot=body.querySelector(`[data-image-slot="${i}"]`);
-  if(!slot)continue;
-  try{
-   const response=await fetch("/api/images?q="+encodeURIComponent(query));
-   if(!response.ok)throw new Error("Image search failed");
-   const data=await response.json();
-   const image=data.images?.[0];
-   if(!image){slot.textContent="No suitable image was found.";continue}
-   const card=document.createElement("div");card.className="image-result";
-   const img=document.createElement("img");img.src=image.image;img.alt=query;img.loading="lazy";
-   img.referrerPolicy="no-referrer";
-   const caption=document.createElement("div");caption.className="image-caption";
-   const sourceLink=document.createElement("a");sourceLink.href=image.source;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="View original source";
-   caption.append("Image from Wikimedia Commons. Not generated by Bubble AI.");
-   if(image.author)caption.append(document.createElement("br"),"Author: "+image.author);
-   if(image.license){caption.append(document.createElement("br"),"License: "+image.license," · ")}
-   caption.append(sourceLink);
-   card.append(img,caption);slot.replaceWith(card);
-  }catch{slot.textContent="Image could not be loaded."}
- }
+function updateAssistantMessage(row,content){
+ const main=row.querySelector(".message-main");
+ main.dataset.rawMessage=content;
+ main.querySelector(".message-content").innerHTML=renderMarkdown(content);
+ renderIcons();
+ document.getElementById("messages").scrollTop=document.getElementById("messages").scrollHeight;
 }
+
 function finalizeAssistantMessage(row,content){
- updateAssistantMessage(row,content);resolveImages(row,content);
+ updateAssistantMessage(row,content);
 }
 
 function toggleResearchMode(){
  const btn=document.getElementById("researchBtn");
  const composer=document.getElementById("composer");
- const rect=btn.getBoundingClientRect(),parent=composer.getBoundingClientRect();
+ const rect=btn.getBoundingClientRect();
+ const parent=composer.getBoundingClientRect();
+
  composer.style.setProperty("--wave-x",(rect.left+rect.width/2-parent.left)+"px");
  composer.style.setProperty("--wave-y",(rect.top+rect.height/2-parent.top)+"px");
+
  researchMode=!researchMode;
  composer.classList.toggle("wave-on",researchMode);
  updateResearchButton();
 }
+
 function updateResearchButton(){
  const btn=document.getElementById("researchBtn");
  btn.classList.toggle("active",researchMode);
@@ -394,39 +670,177 @@ function updateResearchButton(){
 }
 
 const prompt=document.getElementById("prompt");
+
 prompt.addEventListener("input",()=>{
- document.getElementById("charCount").textContent=prompt.value.length+"/350";
- prompt.style.height="auto";prompt.style.height=Math.min(prompt.scrollHeight,180)+"px";
+ if(prompt.value.length>MESSAGE_MAX_LENGTH){
+  prompt.value=prompt.value.slice(0,MESSAGE_MAX_LENGTH);
+ }
+ document.getElementById("charCount").textContent=prompt.value.length+"/"+MESSAGE_MAX_LENGTH;
+ prompt.style.height="auto";
+ prompt.style.height=Math.min(prompt.scrollHeight,180)+"px";
 });
-prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
+
+prompt.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  if(getTotalUsage()>=DAILY_LIMIT){
+   updateLimitIndicator();
+   return;
+  }
+  sendMessage();
+ }
+});
 
 function getDailyUsage(){
- if(usage.date!==new Date().toLocaleDateString()){usage={date:new Date().toLocaleDateString(),builtin:0,custom:0,days:usage.days||[]};saveUsage()}
+ const today=new Date().toLocaleDateString();
+
+ if(usage.date!==today){
+  usage={
+   date:today,
+   builtin:0,
+   custom:0,
+   days:usage.days||[]
+  };
+  saveUsage();
+ }
+
+ usage.builtin=Number(usage.builtin)||0;
+ usage.custom=Number(usage.custom)||0;
  return usage;
 }
+
+function getTotalUsage(){
+ const u=getDailyUsage();
+ return u.builtin+u.custom;
+}
+
+function getLimitColorClass(count){
+ if(count<5)return "limit-blue";
+ if(count<10)return "limit-green";
+ if(count<15)return "limit-yellow";
+ return "limit-red";
+}
+
 function recordUsage(custom){
- getDailyUsage();if(custom)usage.custom++;else usage.builtin++;
- usage.days.push({date:usage.date,builtin:usage.builtin,custom:usage.custom});usage.days=usage.days.slice(-7);saveUsage();
+ getDailyUsage();
+
+ if(custom)usage.custom++;
+ else usage.builtin++;
+
+ usage.days.push({
+  date:usage.date,
+  builtin:usage.builtin,
+  custom:usage.custom
+ });
+
+ usage.days=usage.days.slice(-7);
+ saveUsage();
+ updateLimitIndicator();
+}
+
+function updateLimitIndicator(){
+ const count=getTotalUsage();
+ const percent=Math.min(100,count/DAILY_LIMIT*100);
+ const color=getLimitColorClass(count);
+
+ const circle=document.getElementById("limitCircle");
+ const circleText=document.getElementById("limitCircleText");
+
+ const colors={
+  "limit-blue":"#3995ff",
+  "limit-green":"#35c978",
+  "limit-yellow":"#f0c541",
+  "limit-red":"#f05252"
+ };
+
+ if(circle){
+  circle.classList.remove("limit-blue","limit-green","limit-yellow","limit-red");
+  circle.classList.add(color);
+  circle.style.background=`conic-gradient(${colors[color]} ${percent}%,#29293a ${percent}%)`;
+ }
+
+ if(circleText)circleText.textContent=`${count}/${DAILY_LIMIT}`;
+
+ const send=document.getElementById("sendBtn");
+ if(send)send.disabled=count>=DAILY_LIMIT||isGenerating;
+
+ const notice=document.getElementById("limitNotice");
+ if(notice){
+  if(count>=DAILY_LIMIT&&!limitNoticeDismissed){
+   notice.style.display="flex";
+  }else{
+   notice.style.display="none";
+  }
+ }
+
+ const fill=document.querySelector(".progress-fill");
+ if(fill){
+  fill.style.width=percent+"%";
+  fill.classList.remove("limit-blue","limit-green","limit-yellow","limit-red");
+  fill.classList.add(color);
+ }
+}
+
+function dismissLimitNotice(){
+ limitNoticeDismissed=true;
+ const notice=document.getElementById("limitNotice");
+ if(notice)notice.style.display="none";
 }
 
 async function sendMessage(){
  if(isGenerating)return;
- const message=prompt.value.trim();if(!message)return;
- if(message.length>350){toast("Message is too long");return}
+
+ const message=prompt.value.trim();
+ if(!message)return;
+
+ if(message.length>MESSAGE_MAX_LENGTH){
+  toast("Maximum message length is 250 characters.");
+  return;
+ }
+
+ getDailyUsage();
+
+ if(getTotalUsage()>=DAILY_LIMIT){
+  limitNoticeDismissed=false;
+  updateLimitIndicator();
+  toast("Daily message limit reached. Try again tomorrow.");
+  return;
+ }
+
  const customKey=sessionStorage.getItem(KEY_STORAGE)||"";
- if(!customKey&&getDailyUsage().builtin>=DAILY_LIMIT){toast("Daily limit reached. Try again tomorrow.");return}
+
  if(!getCurrentChat())createChat(true);
  showPage("chat");
- const chat=getCurrentChat();chat.messages.push({role:"user",content:message});
- renderChatTitle();saveChats();addMessageElement("user",message);
- prompt.value="";prompt.style.height="auto";document.getElementById("charCount").textContent="0/350";
- isGenerating=true;document.getElementById("sendBtn").disabled=true;
- const assistantRow=addMessageElement("assistant","");let answer="";
+
+ const chat=getCurrentChat();
+ chat.messages.push({role:"user",content:message});
+
+ // Count the message immediately so the limit cannot be bypassed.
+ recordUsage(!!customKey);
+
+ renderChatTitle();
+ saveChats();
+ addMessageElement("user",message);
+
+ prompt.value="";
+ prompt.style.height="auto";
+ document.getElementById("charCount").textContent="0/250";
+
+ isGenerating=true;
+ updateLimitIndicator();
+
+ const assistantRow=addMessageElement("assistant","");
+ let answer="";
+
  try{
   let history=chat.messages.slice(-40).map(m=>({role:m.role,content:m.content}));
-  const headers={"Content-Type":"application/json"};if(customKey)headers["x-groq-api-key"]=customKey;
+
+  const headers={"Content-Type":"application/json"};
+  if(customKey)headers["x-groq-api-key"]=customKey;
+
   const response=await fetch("/api/chat",{
-   method:"POST",headers,
+   method:"POST",
+   headers,
    body:JSON.stringify({
     messages:history,
     mode:researchMode?"research":"chat",
@@ -434,65 +848,133 @@ async function sendMessage(){
     ecoLimit:preferences.ecoLimit
    })
   });
+
   if(!response.ok){
    let errorText="Request failed ("+response.status+")";
-   try{const data=await response.json();errorText=data?.error?.message||data?.reply||data?.message||errorText}catch{}
+   try{
+    const data=await response.json();
+    errorText=data?.error?.message||data?.reply||data?.message||errorText;
+   }catch{}
    throw new Error(errorText);
   }
+
   if(!response.body)throw new Error("Streaming is not supported by this browser");
-  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
+
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer="";
+
   while(true){
-   const {value,done}=await reader.read();if(done)break;
+   const {value,done}=await reader.read();
+   if(done)break;
+
    buffer+=decoder.decode(value,{stream:true});
-   const lines=buffer.split("\n");buffer=lines.pop()||"";
+   const lines=buffer.split("\n");
+   buffer=lines.pop()||"";
+
    for(const line of lines){
     if(!line.startsWith("data:"))continue;
-    const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")continue;
+
+    const raw=line.slice(5).trim();
+    if(!raw||raw==="[DONE]")continue;
+
     try{
      const data=JSON.parse(raw);
      const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";
-     if(typeof delta==="string"&&delta){answer+=delta;updateAssistantMessage(assistantRow,answer)}
+
+     if(typeof delta==="string"&&delta){
+      answer+=delta;
+      updateAssistantMessage(assistantRow,answer);
+     }
+
      if(data.error)throw new Error(data.error.message||"API error");
-    }catch(err){if(err instanceof SyntaxError)continue;throw err}
+    }catch(err){
+     if(err instanceof SyntaxError)continue;
+     throw err;
+    }
    }
   }
+
   if(buffer.trim().startsWith("data:")){
    const raw=buffer.trim().slice(5).trim();
-   if(raw&&raw!=="[DONE]"){try{const data=JSON.parse(raw);const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";if(typeof delta==="string"&&delta)answer+=delta}catch{}}
+   if(raw&&raw!=="[DONE]"){
+    try{
+     const data=JSON.parse(raw);
+     const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";
+     if(typeof delta==="string"&&delta)answer+=delta;
+    }catch{}
+   }
   }
+
   if(!answer)throw new Error("The AI returned an empty response.");
+
   finalizeAssistantMessage(assistantRow,answer);
-  chat.messages.push({role:"assistant",content:answer});recordUsage(!!customKey);saveChats();
+  chat.messages.push({role:"assistant",content:answer});
+  saveChats();
+
  }catch(error){
   const errorMessage="Sorry, something went wrong.\n\n"+(error.message||"Please try again later.");
-  updateAssistantMessage(assistantRow,errorMessage);chat.messages.push({role:"assistant",content:errorMessage});saveChats();
+  updateAssistantMessage(assistantRow,errorMessage);
+  chat.messages.push({role:"assistant",content:errorMessage});
+  saveChats();
+
  }finally{
-  isGenerating=false;document.getElementById("sendBtn").disabled=false;prompt.focus();
+  isGenerating=false;
+  updateLimitIndicator();
+  prompt.focus();
  }
 }
 
 function showPage(page){
- currentPage=page;const chatView=document.getElementById("chatView"),pageView=document.getElementById("pageView");
- if(page==="chat"){chatView.style.display="flex";pageView.style.display="none";renderMessages();renderChatList();closeSidebar();return}
- chatView.style.display="none";pageView.style.display="block";
- if(page==="settings")renderSettings();if(page==="daily")renderDaily();
- closeSidebar();renderIcons();
+ currentPage=page;
+
+ const chatView=document.getElementById("chatView");
+ const pageView=document.getElementById("pageView");
+
+ if(page==="chat"){
+  chatView.style.display="flex";
+  pageView.style.display="none";
+  renderMessages();
+  renderChatList();
+  closeSidebar();
+  updateLimitIndicator();
+  return;
+ }
+
+ chatView.style.display="none";
+ pageView.style.display="block";
+
+ if(page==="settings")renderSettings();
+ if(page==="daily")renderDaily();
+
+ closeSidebar();
+ renderIcons();
 }
+
 function renderSettings(){
  const key=sessionStorage.getItem(KEY_STORAGE)||"";
+
  document.getElementById("topTitle").textContent="Settings";
+
  document.getElementById("pageView").innerHTML=`
- <h2>Settings</h2><div class="page-sub">Manage your Bubble AI preferences.</div>
+ <h2>Settings</h2>
+ <div class="page-sub">Manage your Bubble AI preferences.</div>
+
  <div class="setting-card">
   <h3>Your name</h3>
   <p>Bubble AI can use your name naturally in conversations and new chat greetings.</p>
   <input class="setting-input" id="userName" maxlength="30" placeholder="Enter your name" value="${escapeHTML(preferences.name)}">
   <button class="primary-btn" onclick="saveName()">Save name</button>
  </div>
+
  <div class="setting-card">
-  <div class="setting-row"><div><h3>ECO Limit</h3><p>Reduce input tokens by sending less conversation history and shorten AI responses to save API usage.</p></div><input class="switch" id="ecoSwitch" type="checkbox" ${preferences.ecoLimit?"checked":""} onchange="toggleEcoLimit(this.checked)"></div>
+  <div class="setting-row">
+   <div><h3>ECO Limit</h3><p>Reduce input tokens by sending less conversation history and shorten AI responses to save API usage.</p></div>
+   <input class="switch" id="ecoSwitch" type="checkbox" ${preferences.ecoLimit?"checked":""} onchange="toggleEcoLimit(this.checked)">
+  </div>
   <p id="ecoStatus" style="margin-top:10px">${preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled."}</p>
  </div>
+
  <div class="setting-card">
   <h3>Groq API Key</h3>
   <p>Use your own Groq API key. Your key is stored only in this browser session.</p>
@@ -500,47 +982,140 @@ function renderSettings(){
   <button class="primary-btn" onclick="saveCustomKey()">Save API Key</button>
   <button class="danger-btn" onclick="removeCustomKey()">Remove Key</button>
  </div>
- <div class="setting-card"><h3>Chat history</h3><p>Delete all locally saved conversations from this browser.</p><button class="danger-btn" onclick="deleteAllChats()">Delete all chats</button></div>
- <div class="setting-card"><h3>About</h3><p>Bubble AI · Version 3.6</p></div>`;
+
+ <div class="setting-card">
+  <h3>Chat history</h3>
+  <p>Delete all locally saved conversations from this browser.</p>
+  <button class="danger-btn" onclick="deleteAllChats()">Delete all chats</button>
+ </div>
+
+ <div class="setting-card">
+  <h3>About</h3>
+  <p>Bubble AI · Version 3.6</p>
+ </div>`;
 }
+
 function saveName(){
- preferences.name=document.getElementById("userName").value.trim().slice(0,30);savePreferences();
- toast("Name saved");renderSettings();
+ preferences.name=document.getElementById("userName").value.trim().slice(0,30);
+ savePreferences();
+ toast("Name saved");
+ renderSettings();
 }
+
 function toggleEcoLimit(value){
- preferences.ecoLimit=!!value;savePreferences();
+ preferences.ecoLimit=!!value;
+ savePreferences();
+
  const status=document.getElementById("ecoStatus");
  if(status)status.textContent=preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled.";
+
  toast(preferences.ecoLimit?"ECO Limit enabled":"ECO Limit disabled");
 }
+
 function saveCustomKey(){
- const key=document.getElementById("customKey").value.trim();if(!key){toast("Enter an API key");return}
- sessionStorage.setItem(KEY_STORAGE,key);toast("Custom API key saved for this session");renderSettings();
+ const key=document.getElementById("customKey").value.trim();
+ if(!key){toast("Enter an API key");return}
+ sessionStorage.setItem(KEY_STORAGE,key);
+ toast("Custom API key saved for this session");
+ renderSettings();
 }
-function removeCustomKey(){sessionStorage.removeItem(KEY_STORAGE);toast("Custom API key removed");renderSettings()}
+
+function removeCustomKey(){
+ sessionStorage.removeItem(KEY_STORAGE);
+ toast("Custom API key removed");
+ renderSettings();
+}
+
 function deleteAllChats(){
  if(!confirm("Delete all chats? This cannot be undone."))return;
- chats=[];currentChatId=null;saveChats();createChat();toast("All chats deleted");
+ chats=[];
+ currentChatId=null;
+ saveChats();
+ createChat();
+ toast("All chats deleted");
 }
+
 function renderDaily(){
- getDailyUsage();const builtin=usage.builtin||0,custom=usage.custom||0;
- const percent=Math.min(100,builtin/DAILY_LIMIT*100);
+ getDailyUsage();
+
+ const builtin=usage.builtin||0;
+ const custom=usage.custom||0;
+ const total=builtin+custom;
+ const percent=Math.min(100,total/DAILY_LIMIT*100);
+ const color=getLimitColorClass(total);
+
  document.getElementById("topTitle").textContent="Daily Limit";
- const days=usage.days.slice(-7);let chart="";
- for(let i=0;i<7;i++){const d=days[i],count=d?(d.builtin||0)+(d.custom||0):0,height=Math.max(2,Math.min(100,count/DAILY_LIMIT*100)),label=d?d.date.split("/").slice(0,2).join("/"):"—";chart+=`<div class="chart-col"><div class="chart-bar" style="height:${height}%"></div><span class="chart-label">${escapeHTML(label)}</span></div>`}
+
+ const days=usage.days.slice(-7);
+ let chart="";
+
+ for(let i=0;i<7;i++){
+  const d=days[i];
+  const count=d?(d.builtin||0)+(d.custom||0):0;
+  const height=Math.max(2,Math.min(100,count/DAILY_LIMIT*100));
+  const label=d?d.date.split("/").slice(0,2).join("/"):"—";
+  const barColor=getLimitColorClass(count);
+
+  chart+=`<div class="chart-col">
+   <div class="chart-bar ${barColor}" style="height:${height}%"></div>
+   <span class="chart-label">${escapeHTML(label)}</span>
+  </div>`;
+ }
+
  document.getElementById("pageView").innerHTML=`
- <h2>Daily Limit</h2><div class="page-sub">Your local usage statistics. Usage is stored in this browser.</div>
+ <h2>Daily Limit</h2>
+ <div class="page-sub">Your local usage statistics. Usage is stored in this browser.</div>
+
  <div class="stats-grid">
- <div class="stat-card"><div class="stat-label">Built-in model today</div><div class="stat-value">${builtin}<span style="font-size:13px;color:var(--muted)"> / ${DAILY_LIMIT}</span></div><div class="progress"><div class="progress-fill" style="width:${percent}%"></div></div></div>
- <div class="stat-card"><div class="stat-label">Custom model today</div><div class="stat-value">${custom}</div><div class="stat-label" style="margin-top:8px">Separate usage counter</div></div>
+  <div class="stat-card">
+   <div class="stat-label">Messages used today</div>
+   <div class="stat-value">${total}<span style="font-size:13px;color:var(--muted)"> / ${DAILY_LIMIT}</span></div>
+   <div class="progress">
+    <div class="progress-fill ${color}" style="width:${percent}%"></div>
+   </div>
+  </div>
+
+  <div class="stat-card">
+   <div class="stat-label">Remaining messages</div>
+   <div class="stat-value">${Math.max(0,DAILY_LIMIT-total)}</div>
+   <div class="stat-label" style="margin-top:8px">Resets every day</div>
+  </div>
  </div>
- <div class="setting-card" style="margin-top:12px"><h3>Usage history</h3><p>Messages sent during the last recorded days.</p><div class="chart">${chart}</div></div>
- <div class="setting-card"><h3>About Daily Limit</h3><p>The built-in model has a local limit of ${DAILY_LIMIT} messages per day. Custom API key usage is counted separately. These browser-based counters are not server-enforced and may reset if browser data is cleared.</p></div>`;
+
+ <div class="setting-card" style="margin-top:12px">
+  <h3>Usage breakdown</h3>
+  <p>Built-in API: ${builtin} · Custom API: ${custom}</p>
+  <p>Both counters share the same daily limit of 20 messages.</p>
+ </div>
+
+ <div class="setting-card">
+  <h3>Usage history</h3>
+  <p>Messages sent during the last recorded days.</p>
+  <div class="chart">${chart}</div>
+ </div>
+
+ <div class="setting-card">
+  <h3>About Daily Limit</h3>
+  <p>The daily limit is 20 messages across built-in and custom API keys. Usage is stored locally in this browser and resets each day. Clearing browser data can reset this counter.</p>
+ </div>`;
+
+ renderIcons();
 }
+
 function updateInitialView(){
- if(!chats.length){const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};chats.push(chat);currentChatId=chat.id;saveChats()}
- renderChatList();renderMessages();renderIcons();
+ if(!chats.length){
+  const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};
+  chats.push(chat);
+  currentChatId=chat.id;
+  saveChats();
+ }
+
+ renderChatList();
+ renderMessages();
+ renderIcons();
+ updateLimitIndicator();
 }
+
 updateInitialView();
 </script>
 </body>
