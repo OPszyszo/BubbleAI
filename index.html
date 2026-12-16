@@ -30,9 +30,7 @@ button{cursor:pointer;color:inherit}
  transition:transform .25s ease;z-index:12;
 }
 .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:750;padding:5px 3px 17px}
-.brand-icon,.welcome-logo{
- background:#8173ed;display:grid;place-items:center;
-}
+.brand-icon,.welcome-logo{background:#8173ed;display:grid;place-items:center}
 .brand-icon{width:32px;height:32px;border-radius:10px}
 .side-btn{
  width:100%;border:1px solid var(--border);background:var(--panel);
@@ -52,7 +50,7 @@ button{cursor:pointer;color:inherit}
 .side-link{
  border:0;background:transparent;color:var(--muted);padding:10px;
  border-radius:8px;text-align:left;display:flex;
- align-items:center;gap:10px;font-size:12px;
+ align-items:center;gap:10px;font-size:12px;width:100%;
 }
 .main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
 .topbar{
@@ -197,27 +195,23 @@ button{cursor:pointer;color:inherit}
 .chart-bar{width:100%;max-width:28px;background:#8173ed;border-radius:5px 5px 2px 2px;min-height:2px}
 .chart-label{font-size:9px;color:var(--muted)}
 .toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#252536;border:1px solid #414157;color:white;padding:10px 15px;border-radius:9px;font-size:12px;z-index:30;display:none}
-.empty-history{font-size:11px;color:var(--muted);padding:10px}
 .image-result{margin:13px 0 17px;max-width:560px}
 .image-result img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:var(--panel)}
 .image-caption{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}
 .image-caption a{color:#aaa0ff}
-.menu-backdrop{display:none}
 
-/* Daily limit */
-.progress-fill.limit-blue,.chart-bar.limit-blue{background:#3995ff}
+/* Daily limit colors */
 .progress-fill.limit-green,.chart-bar.limit-green{background:#35c978}
 .progress-fill.limit-yellow,.chart-bar.limit-yellow{background:#f0c541}
 .progress-fill.limit-red,.chart-bar.limit-red{background:#f05252}
 .limit-circle{
  width:34px;height:34px;flex-shrink:0;border-radius:50%;
- border:2px solid #3995ff;background:conic-gradient(#3995ff 0%,#29293a 0%);
+ border:2px solid #35c978;background:conic-gradient(#35c978 0%,#29293a 0%);
  color:white;display:grid;place-items:center;padding:0;
  position:relative;font-size:8px;font-weight:800;
 }
 .limit-circle::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--input)}
 .limit-circle span{position:relative;z-index:1}
-.limit-circle.limit-green{border-color:#35c978}
 .limit-circle.limit-yellow{border-color:#f0c541}
 .limit-circle.limit-red{border-color:#f05252}
 .limit-notice{
@@ -229,7 +223,7 @@ button{cursor:pointer;color:inherit}
 .limit-notice svg{width:15px;height:15px;flex-shrink:0}
 .limit-notice button{background:transparent;border:0;color:#ffabb2;padding:3px;display:grid;place-items:center}
 
-/* LIGHT THEME */
+/* Light theme */
 body.light{
  --bg:#f4f4f8;--panel:#ffffff;--panel2:#eeeeF5;
  --border:#dedee8;--text:#20202c;--muted:#77778b;
@@ -250,6 +244,7 @@ body.light .limit-notice button{color:#a52d3c}
 body.light .toast{background:#fff;color:#20202c;border-color:#dedee8}
 body.light .message-action{color:#77778b}
 body.light .image-result img{background:#eeeeF5}
+body.light .limit-circle::before{background:#fff}
 
 @media(max-width:700px){
  .sidebar{position:fixed;z-index:12;top:0;bottom:0;left:0;transform:translateX(-105%);box-shadow:10px 0 35px #0008}
@@ -265,6 +260,8 @@ body.light .image-result img{background:#eeeeF5}
  .message-toolbar{opacity:1}
  .welcome h1{font-size:25px}
 }
+.menu-backdrop{display:none}
+@media(max-width:700px){.menu-backdrop{display:block}}
 </style>
 </head>
 
@@ -274,50 +271,82 @@ body.light .image-result img{background:#eeeeF5}
 <div class="app">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brand-icon"><i data-lucide="bubble"></i></div> Bubble AI</div>
- <button class="side-btn" onclick="createChat()"><i data-lucide="plus"></i> New Chat</button>
+
+ <button class="side-btn" onclick="createChat()">
+  <i data-lucide="plus"></i> New Chat
+ </button>
+
  <div class="side-section">YOUR CHATS</div>
  <div class="chat-list" id="chatList"></div>
+
  <div class="sidebar-bottom">
-  <button class="side-link" onclick="showPage('daily')"><i data-lucide="chart-no-axes-column"></i> Daily Limit</button>
-  <button class="side-link" onclick="showPage('settings')"><i data-lucide="settings"></i> Settings</button>
-  <button class="side-link" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')"><i data-lucide="newspaper"></i> NEWS</button>
+  <button class="side-link" onclick="showPage('daily')">
+   <i data-lucide="chart-no-axes-column"></i> Daily Limit
+  </button>
+
+  <button class="side-link" onclick="handleSettingsClick()">
+   <i data-lucide="settings"></i> Settings
+  </button>
+
+  <button class="side-link" id="adminNav" onclick="showPage('admin')" style="display:none">
+   <i data-lucide="shield-check"></i> Admin
+  </button>
+
+  <button class="side-link" onclick="window.open('https://github.com/OPszyszo/BubbleAI/issues','_blank')">
+   <i data-lucide="newspaper"></i> NEWS
+  </button>
  </div>
 </aside>
 
 <main class="main">
  <header class="topbar">
   <div class="top-left">
-   <button class="icon-btn mobile-menu" onclick="toggleSidebar()"><i data-lucide="menu"></i></button>
+   <button class="icon-btn mobile-menu" onclick="toggleSidebar()">
+    <i data-lucide="menu"></i>
+   </button>
    <div class="top-title" id="topTitle">New Chat</div>
   </div>
   <div class="top-actions">
    <span class="model-label">GPT · Groq</span>
-   <button class="icon-btn" title="New chat" onclick="createChat()"><i data-lucide="square-pen"></i></button>
+   <button class="icon-btn" title="New chat" onclick="createChat()">
+    <i data-lucide="square-pen"></i>
+   </button>
   </div>
  </header>
 
  <section class="content" id="chatView">
   <div class="messages" id="messages"></div>
+
   <div class="composer-area">
    <div class="limit-notice" id="limitNotice" style="display:none">
-    <span><i data-lucide="alert-circle"></i> Daily message limit reached (20/20)</span>
+    <span><i data-lucide="alert-circle"></i> Daily message limit reached (9/9)</span>
     <button onclick="dismissLimitNotice()" title="Dismiss"><i data-lucide="x"></i></button>
    </div>
+
    <div class="composer" id="composer">
     <div class="composer-inner">
      <textarea id="prompt" maxlength="250" placeholder="Message Bubble AI..." rows="1"></textarea>
+
      <div class="composer-bottom">
       <div class="composer-tools">
-       <button class="tool-btn" id="researchBtn" onclick="toggleResearchMode()"><i data-lucide="search"></i> Research</button>
+       <button class="tool-btn" id="researchBtn" onclick="toggleResearchMode()">
+        <i data-lucide="search"></i> Research
+       </button>
       </div>
+
       <div class="send-area">
        <span class="char-count" id="charCount">0/250</span>
-       <button class="limit-circle" id="limitCircle" onclick="showPage('daily')" title="Daily message limit"><span id="limitCircleText">0/20</span></button>
-       <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send"><i data-lucide="arrow-up"></i></button>
+       <button class="limit-circle" id="limitCircle" onclick="showPage('daily')" title="Daily message limit">
+        <span id="limitCircleText">0/9</span>
+       </button>
+       <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+        <i data-lucide="arrow-up"></i>
+       </button>
       </div>
      </div>
     </div>
    </div>
+
    <div class="disclaimer">Bubble AI can make mistakes. Check important information.</div>
   </div>
  </section>
@@ -329,12 +358,17 @@ body.light .image-result img{background:#eeeeF5}
 <div class="toast" id="toast"></div>
 
 <script>
-const DAILY_LIMIT=20;
+const DAILY_LIMIT=9;
 const MESSAGE_MAX_LENGTH=250;
+
 const CHAT_STORAGE="bubble_chats_v35";
 const USAGE_STORAGE="bubble_usage_v35";
 const KEY_STORAGE="bubble_groq_key";
 const PREF_STORAGE="bubble_preferences_v36";
+
+const ADMIN_VISIBLE_KEY="bubble_admin_visible";
+const ADMIN_UNLOCKED_KEY="bubble_admin_unlocked";
+const ADMIN_PIN="8888";
 
 let chats=loadChats();
 let currentChatId=chats[0]?.id||null;
@@ -345,7 +379,12 @@ let usage=loadUsage();
 let preferences=loadPreferences();
 let limitNoticeDismissed=false;
 
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+let settingsClickCount=0;
+let settingsClickTimer=null;
+
+function uid(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
 
 function loadChats(){
  try{
@@ -353,7 +392,9 @@ function loadChats(){
   return Array.isArray(d)?d:[];
  }catch{return []}
 }
-function saveChats(){localStorage.setItem(CHAT_STORAGE,JSON.stringify(chats))}
+function saveChats(){
+ localStorage.setItem(CHAT_STORAGE,JSON.stringify(chats));
+}
 
 function loadUsage(){
  try{
@@ -363,33 +404,45 @@ function loadUsage(){
   }
   if(!Array.isArray(u.days))u.days=[];
   return u;
- }catch{return{date:new Date().toLocaleDateString(),builtin:0,custom:0,days:[]}}
+ }catch{
+  return{date:new Date().toLocaleDateString(),builtin:0,custom:0,days:[]};
+ }
 }
-function saveUsage(){localStorage.setItem(USAGE_STORAGE,JSON.stringify(usage))}
+function saveUsage(){
+ localStorage.setItem(USAGE_STORAGE,JSON.stringify(usage));
+}
 
 function loadPreferences(){
  try{
   return{name:"",ecoLimit:false,theme:"system",...JSON.parse(localStorage.getItem(PREF_STORAGE)||"{}")};
- }catch{return{name:"",ecoLimit:false,theme:"system"}}
+ }catch{
+  return{name:"",ecoLimit:false,theme:"system"};
+ }
 }
-function savePreferences(){localStorage.setItem(PREF_STORAGE,JSON.stringify(preferences))}
+function savePreferences(){
+ localStorage.setItem(PREF_STORAGE,JSON.stringify(preferences));
+}
 
-/* Theme system */
+/* THEME */
 function applyTheme(){
  const theme=preferences.theme||"system";
  let light=false;
+
  if(theme==="light")light=true;
  else if(theme==="system"){
   light=window.matchMedia("(prefers-color-scheme: light)").matches;
  }
+
  document.body.classList.toggle("light",light);
 }
+
 function changeTheme(theme){
  preferences.theme=theme;
  savePreferences();
  applyTheme();
  toast("Theme updated");
 }
+
 const systemThemeQuery=window.matchMedia("(prefers-color-scheme: light)");
 if(systemThemeQuery.addEventListener){
  systemThemeQuery.addEventListener("change",()=>{
@@ -401,111 +454,369 @@ if(systemThemeQuery.addEventListener){
  });
 }
 
-function getCurrentChat(){return chats.find(c=>c.id===currentChatId)}
+/* ADMIN PANEL */
+function handleSettingsClick(){
+ settingsClickCount++;
+
+ if(settingsClickTimer)clearTimeout(settingsClickTimer);
+
+ settingsClickTimer=setTimeout(()=>{
+  settingsClickCount=0;
+ },1500);
+
+ if(settingsClickCount>=3){
+  settingsClickCount=0;
+  clearTimeout(settingsClickTimer);
+
+  sessionStorage.setItem(ADMIN_VISIBLE_KEY,"true");
+
+  const adminButton=document.getElementById("adminNav");
+  if(adminButton)adminButton.style.display="flex";
+
+  toast("Admin tab unlocked for this session");
+ }
+
+ showPage("settings");
+}
+
+function showAdmin(){
+ const visible=sessionStorage.getItem(ADMIN_VISIBLE_KEY)==="true";
+
+ if(!visible){
+  showPage("settings");
+  return;
+ }
+
+ const unlocked=sessionStorage.getItem(ADMIN_UNLOCKED_KEY)==="true";
+
+ if(!unlocked){
+  document.getElementById("topTitle").textContent="Admin Login";
+
+  document.getElementById("pageView").innerHTML=`
+   <h2>Admin Panel</h2>
+   <div class="page-sub">Enter your administrator PIN to continue.</div>
+
+   <div class="setting-card">
+    <h3>Administrator PIN</h3>
+    <p>Enter your four-digit administrator PIN.</p>
+
+    <input class="setting-input" id="adminPin"
+     type="password" inputmode="numeric" maxlength="4"
+     placeholder="Enter PIN" autocomplete="off">
+
+    <button class="primary-btn" onclick="verifyAdminPin()">
+     Unlock Admin
+    </button>
+   </div>
+  `;
+
+  const pinInput=document.getElementById("adminPin");
+  pinInput.addEventListener("keydown",e=>{
+   if(e.key==="Enter")verifyAdminPin();
+  });
+
+  return;
+ }
+
+ renderAdminPanel();
+}
+
+function verifyAdminPin(){
+ const input=document.getElementById("adminPin");
+ if(!input)return;
+
+ if(input.value===ADMIN_PIN){
+  sessionStorage.setItem(ADMIN_UNLOCKED_KEY,"true");
+  toast("Admin access granted");
+  renderAdminPanel();
+ }else{
+  toast("Incorrect PIN");
+  input.value="";
+  input.focus();
+ }
+}
+
+function renderAdminPanel(){
+ if(sessionStorage.getItem(ADMIN_VISIBLE_KEY)!=="true"){
+  showPage("settings");
+  return;
+ }
+
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"){
+  showAdmin();
+  return;
+ }
+
+ const count=getTotalUsage();
+
+ document.getElementById("topTitle").textContent="Admin Panel";
+
+ document.getElementById("pageView").innerHTML=`
+  <h2>Admin Panel</h2>
+  <div class="page-sub">Manage Bubble AI daily message limits.</div>
+
+  <div class="stats-grid">
+   <div class="stat-card">
+    <div class="stat-label">Messages used today</div>
+    <div class="stat-value">${count}/9</div>
+   </div>
+
+   <div class="stat-card">
+    <div class="stat-label">Remaining messages</div>
+    <div class="stat-value">${Math.max(0,9-count)}</div>
+   </div>
+  </div>
+
+  <div class="setting-card">
+   <h3>Set daily usage</h3>
+   <p>Set how many messages have already been used today.</p>
+
+   <input class="setting-input" id="adminUsage"
+    type="number" min="0" max="9" step="1" value="${count}">
+
+   <button class="primary-btn" onclick="adminSetUsage()">
+    Save usage
+   </button>
+  </div>
+
+  <div class="setting-card">
+   <h3>Reset daily limit</h3>
+   <p>Reset today's usage to 0/9 messages.</p>
+
+   <button class="primary-btn" onclick="adminResetUsage()">
+    <i data-lucide="refresh-ccw"></i> Clear daily limit
+   </button>
+  </div>
+
+  <div class="setting-card">
+   <h3>Admin session</h3>
+   <p>Administrator access is active for this browser tab session.</p>
+
+   <button class="danger-btn" onclick="adminLogout()">
+    <i data-lucide="lock"></i> Lock Admin Panel
+   </button>
+  </div>
+
+  <div class="setting-card">
+   <h3>Daily limit configuration</h3>
+   <p>Current maximum: 9 messages per day.</p>
+   <p>Green: 0–3 · Yellow: 4–6 · Red: 7–9.</p>
+  </div>
+ `;
+
+ renderIcons();
+}
+
+function adminSetUsage(){
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
+
+ const input=document.getElementById("adminUsage");
+ if(!input)return;
+
+ const value=Number(input.value);
+
+ if(!Number.isInteger(value)||value<0||value>DAILY_LIMIT){
+  toast("Enter a number between 0 and 9");
+  return;
+ }
+
+ getDailyUsage();
+
+ usage.builtin=value;
+ usage.custom=0;
+
+ saveUsage();
+
+ limitNoticeDismissed=false;
+ updateLimitIndicator();
+ renderAdminPanel();
+
+ toast("Daily usage updated");
+}
+
+function adminResetUsage(){
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
+
+ if(!confirm("Reset today's message usage to 0/9?"))return;
+
+ getDailyUsage();
+
+ usage.builtin=0;
+ usage.custom=0;
+
+ saveUsage();
+
+ limitNoticeDismissed=false;
+ updateLimitIndicator();
+ renderAdminPanel();
+
+ toast("Daily limit cleared");
+}
+
+function adminLogout(){
+ sessionStorage.removeItem(ADMIN_UNLOCKED_KEY);
+ toast("Admin panel locked");
+ showAdmin();
+}
+
+/* GENERAL */
+function getCurrentChat(){
+ return chats.find(c=>c.id===currentChatId);
+}
 
 function toast(message){
  const el=document.getElementById("toast");
  el.textContent=message;
  el.style.display="block";
+
  clearTimeout(window.toastTimer);
  window.toastTimer=setTimeout(()=>el.style.display="none",2300);
 }
-function renderIcons(){if(window.lucide)lucide.createIcons()}
+
+function renderIcons(){
+ if(window.lucide)lucide.createIcons();
+}
 
 function toggleSidebar(){
  const sidebar=document.getElementById("sidebar");
+
  if(sidebar.classList.contains("open"))closeSidebar();
  else{
   sidebar.classList.add("open");
   document.getElementById("menuBackdrop").classList.add("open");
  }
 }
+
 function closeSidebar(){
  document.getElementById("sidebar").classList.remove("open");
  document.getElementById("menuBackdrop").classList.remove("open");
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeSidebar();
+});
+
 document.addEventListener("click",e=>{
  const sidebar=document.getElementById("sidebar");
- if(sidebar.classList.contains("open")&&!sidebar.contains(e.target)&&!e.target.closest(".mobile-menu"))closeSidebar();
+
+ if(sidebar.classList.contains("open")&&!sidebar.contains(e.target)&&!e.target.closest(".mobile-menu")){
+  closeSidebar();
+ }
 });
 
 function greeting(){
  const name=preferences.name.trim();
- const greetings=["What's on your mind","What would you like to explore today","Ready for something new"];
+ const greetings=[
+  "What's on your mind",
+  "What would you like to explore today",
+  "Ready for something new"
+ ];
  const chosen=greetings[Math.floor(Math.random()*greetings.length)];
+
  return name?`${chosen}, ${name}?`:`${chosen}?`;
 }
 
 function createChat(keepResearch=false){
  const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};
+
  chats.unshift(chat);
  currentChatId=chat.id;
  saveChats();
+
  researchMode=keepResearch?researchMode:false;
  updateResearchButton();
+
  showPage("chat");
  renderChatList();
  renderMessages();
+
  document.getElementById("topTitle").textContent="New Chat";
  document.getElementById("prompt").focus();
 }
+
 function selectChat(id){
  currentChatId=id;
  researchMode=false;
+
  updateResearchButton();
  showPage("chat");
  renderChatList();
  renderMessages();
+
  const chat=getCurrentChat();
  document.getElementById("topTitle").textContent=chat?.title||"New Chat";
+
  closeSidebar();
 }
+
 function renderChatList(){
  const list=document.getElementById("chatList");
  list.innerHTML="";
- if(!chats.length){list.innerHTML='<div class="empty-history">No chats yet</div>';return}
+
+ if(!chats.length){
+  list.innerHTML='<div class="empty-history">No chats yet</div>';
+  return;
+ }
+
  chats.forEach(chat=>{
   const b=document.createElement("button");
+
   b.className="chat-item"+(chat.id===currentChatId?" active":"");
   b.textContent=chat.title||"New Chat";
   b.onclick=()=>selectChat(chat.id);
+
   list.appendChild(b);
  });
 }
+
 function renderMessages(){
  const box=document.getElementById("messages");
  const chat=getCurrentChat();
+
  box.innerHTML="";
+
  if(!chat||!chat.messages.length){
   const welcome=document.createElement("div");
+
   welcome.className="welcome";
   welcome.innerHTML='<div class="welcome-logo"><i data-lucide="message-circle"></i></div><h1></h1><p>Ask anything. Explore ideas, get answers, write code and learn something new with Bubble AI.</p>';
+
   welcome.querySelector("h1").textContent=greeting();
   box.appendChild(welcome);
  }else{
   chat.messages.forEach(m=>addMessageElement(m.role,m.content));
  }
+
  box.scrollTop=box.scrollHeight;
  renderIcons();
 }
+
 function renderChatTitle(){
  const chat=getCurrentChat();
  if(!chat)return;
+
  const first=chat.messages.find(m=>m.role==="user");
+
  if(first&&chat.title==="New Chat"){
   chat.title=first.content.slice(0,34)+(first.content.length>34?"…":"");
   document.getElementById("topTitle").textContent=chat.title;
   renderChatList();
  }
+
  saveChats();
 }
 
 function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-/* Markdown renderer */
+/* MARKDOWN */
 function renderMarkdown(text){
  let source=String(text||"");
  const codeBlocks=[];
@@ -547,6 +858,7 @@ function renderMarkdown(text){
 
  const lines=source.split("\n");
  let out="",inUl=false,inOl=false,inQuote=false;
+
  const closeLists=()=>{
   if(inUl){out+="</ul>";inUl=false}
   if(inOl){out+="</ol>";inOl=false}
@@ -557,17 +869,23 @@ function renderMarkdown(text){
 
   if(/^\s*\|.*\|\s*$/.test(line)){
    closeLists();
+
    let rows=[];
    while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i]))rows.push(lines[i++]);
    i--;
+
    rows=rows.filter(r=>!/^ *\|? *:?-{3,}/.test(r));
+
    if(rows.length){
     const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+
     out+='<div class="table-wrap"><table>';
+
     rows.forEach((r,index)=>{
      const tag=index===0?"th":"td";
      out+="<tr>"+cells(r).map(c=>`<${tag}>${c}</${tag}>`).join("")+"</tr>";
     });
+
     out+="</table></div>";
    }
    continue;
@@ -575,18 +893,34 @@ function renderMarkdown(text){
 
   if(line.startsWith("%%CODEBLOCK")&&line.endsWith("%%")){
    closeLists();
+
    if(inQuote){out+="</blockquote>";inQuote=false}
+
    const id=Number(line.match(/\d+/)?.[0]);
    const b=codeBlocks[id];
-   if(b)out+=`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`;
+
+   if(b){
+    out+=`<div class="code-wrap">
+     <div class="code-head">
+      <span>${escapeHTML(b.lang)}</span>
+      <button class="code-copy" onclick="copyCode(this)">
+       <i data-lucide="copy"></i> Copy code
+      </button>
+     </div>
+     <pre><code>${escapeHTML(b.code)}</code></pre>
+    </div>`;
+   }
    continue;
   }
 
   if(line.startsWith("%%IMAGEBLOCK")&&line.endsWith("%%")){
    closeLists();
+
    if(inQuote){out+="</blockquote>";inQuote=false}
+
    const id=Number(line.match(/\d+/)?.[0]);
    const img=imageBlocks[id];
+
    if(img)out+=renderImageBlock(img);
    continue;
   }
@@ -599,10 +933,15 @@ function renderMarkdown(text){
 
   if(line.startsWith("&gt; ")){
    closeLists();
+
    if(!inQuote){out+="<blockquote>";inQuote=true}
+
    out+=line.replace(/^&gt; /,"")+"<br>";
    continue;
-  }else if(inQuote){out+="</blockquote>";inQuote=false}
+  }else if(inQuote){
+   out+="</blockquote>";
+   inQuote=false;
+  }
 
   if(/^[-*+] /.test(line)){
    if(inOl){out+="</ol>";inOl=false}
@@ -610,33 +949,50 @@ function renderMarkdown(text){
    out+="<li>"+line.replace(/^[-*+] /,"")+"</li>";
    continue;
   }
+
   if(/^\d+\. /.test(line)){
    if(inUl){out+="</ul>";inUl=false}
    if(!inOl){out+="<ol>";inOl=true}
    out+="<li>"+line.replace(/^\d+\. /,"")+"</li>";
    continue;
   }
+
   closeLists();
+
   if(line==="<hr>")out+="<hr>";
   else out+="<p>"+line+"</p>";
  }
+
  closeLists();
+
  if(inQuote)out+="</blockquote>";
 
  out=out.replace(/%%CODEBLOCK(\d+)%%/g,(m,id)=>{
   const b=codeBlocks[Number(id)];
-  return b?`<div class="code-wrap"><div class="code-head"><span>${escapeHTML(b.lang)}</span><button class="code-copy" onclick="copyCode(this)"><i data-lucide="copy"></i> Copy code</button></div><pre><code>${escapeHTML(b.code)}</code></pre></div>`:"";
+
+  return b?`<div class="code-wrap">
+   <div class="code-head">
+    <span>${escapeHTML(b.lang)}</span>
+    <button class="code-copy" onclick="copyCode(this)">
+     <i data-lucide="copy"></i> Copy code
+    </button>
+   </div>
+   <pre><code>${escapeHTML(b.code)}</code></pre>
+  </div>`:"";
  });
+
  out=out.replace(/%%IMAGEBLOCK(\d+)%%/g,(m,id)=>{
   const img=imageBlocks[Number(id)];
   return img?renderImageBlock(img):"";
  });
+
  return out;
 }
 
 function renderImageBlock(img){
  const url=escapeHTML(img.url);
  const alt=escapeHTML(img.alt||"Image");
+
  return `<figure class="image-result">
   <a href="${url}" target="_blank" rel="noopener noreferrer">
    <img src="${url}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer"
@@ -651,18 +1007,23 @@ function renderImageBlock(img){
 
 function copyCode(button){
  const code=button.closest(".code-wrap").querySelector("code").textContent;
- navigator.clipboard.writeText(code).then(()=>toast("Code copied")).catch(()=>toast("Could not copy code"));
+
+ navigator.clipboard.writeText(code)
+ .then(()=>toast("Code copied"))
+ .catch(()=>toast("Could not copy code"));
 }
 
 function addMessageElement(role,content){
  const box=document.getElementById("messages");
  const welcome=box.querySelector(".welcome");
+
  if(welcome)welcome.remove();
 
  const row=document.createElement("div");
  row.className="message";
 
  const avatar=document.createElement("div");
+
  if(role==="user"){
   avatar.className="avatar user";
   avatar.innerHTML='<i data-lucide="user"></i>';
@@ -678,6 +1039,7 @@ function addMessageElement(role,content){
  const body=document.createElement("div");
  body.className="message-content";
  body.innerHTML=renderMarkdown(content);
+
  main.appendChild(body);
 
  const toolbar=document.createElement("div");
@@ -688,13 +1050,21 @@ function addMessageElement(role,content){
  copy.title="Copy";
  copy.setAttribute("aria-label","Copy message");
  copy.innerHTML='<i data-lucide="copy"></i>';
+
  copy.onclick=async()=>{
   try{
    await navigator.clipboard.writeText(main.dataset.rawMessage||"");
    copy.innerHTML='<i data-lucide="check"></i>';
-   renderIcons();toast("Copied");
-   setTimeout(()=>{copy.innerHTML='<i data-lucide="copy"></i>';renderIcons()},1300);
-  }catch{toast("Could not copy message")}
+   renderIcons();
+   toast("Copied");
+
+   setTimeout(()=>{
+    copy.innerHTML='<i data-lucide="copy"></i>';
+    renderIcons();
+   },1300);
+  }catch{
+   toast("Could not copy message");
+  }
  };
 
  const share=document.createElement("button");
@@ -702,22 +1072,33 @@ function addMessageElement(role,content){
  share.title="Share";
  share.setAttribute("aria-label","Share message");
  share.innerHTML='<i data-lucide="share-2"></i>';
+
  share.onclick=async()=>{
   const raw=main.dataset.rawMessage||"";
+
   if(navigator.share){
-   try{await navigator.share({title:"Bubble AI",text:raw})}catch(e){}
+   try{
+    await navigator.share({title:"Bubble AI",text:raw});
+   }catch(e){}
   }else{
-   try{await navigator.clipboard.writeText(raw);toast("Message copied to share")}
-   catch{toast("Could not share message")}
+   try{
+    await navigator.clipboard.writeText(raw);
+    toast("Message copied to share");
+   }catch{
+    toast("Could not share message");
+   }
   }
  };
 
  toolbar.append(copy,share);
  main.appendChild(toolbar);
+
  row.append(avatar,main);
  box.appendChild(row);
+
  renderIcons();
  box.scrollTop=box.scrollHeight;
+
  return row;
 }
 
@@ -725,108 +1106,191 @@ function updateAssistantMessage(row,content){
  const main=row.querySelector(".message-main");
  main.dataset.rawMessage=content;
  main.querySelector(".message-content").innerHTML=renderMarkdown(content);
+
  renderIcons();
- document.getElementById("messages").scrollTop=document.getElementById("messages").scrollHeight;
+
+ document.getElementById("messages").scrollTop=
+  document.getElementById("messages").scrollHeight;
 }
-function finalizeAssistantMessage(row,content){updateAssistantMessage(row,content)}
+
+function finalizeAssistantMessage(row,content){
+ updateAssistantMessage(row,content);
+}
 
 function toggleResearchMode(){
  const btn=document.getElementById("researchBtn");
  const composer=document.getElementById("composer");
+
  const rect=btn.getBoundingClientRect();
  const parent=composer.getBoundingClientRect();
+
  composer.style.setProperty("--wave-x",(rect.left+rect.width/2-parent.left)+"px");
  composer.style.setProperty("--wave-y",(rect.top+rect.height/2-parent.top)+"px");
+
  researchMode=!researchMode;
  composer.classList.toggle("wave-on",researchMode);
+
  updateResearchButton();
 }
+
 function updateResearchButton(){
  const btn=document.getElementById("researchBtn");
+
  btn.classList.toggle("active",researchMode);
- btn.innerHTML=researchMode?'<i data-lucide="search-check"></i> Research ON':'<i data-lucide="search"></i> Research';
+
+ btn.innerHTML=researchMode
+  ?'<i data-lucide="search-check"></i> Research ON'
+  :'<i data-lucide="search"></i> Research';
+
  renderIcons();
 }
 
+/* INPUT */
 const prompt=document.getElementById("prompt");
+
 prompt.addEventListener("input",()=>{
- if(prompt.value.length>MESSAGE_MAX_LENGTH)prompt.value=prompt.value.slice(0,MESSAGE_MAX_LENGTH);
- document.getElementById("charCount").textContent=prompt.value.length+"/"+MESSAGE_MAX_LENGTH;
+ if(prompt.value.length>MESSAGE_MAX_LENGTH){
+  prompt.value=prompt.value.slice(0,MESSAGE_MAX_LENGTH);
+ }
+
+ document.getElementById("charCount").textContent=
+  prompt.value.length+"/"+MESSAGE_MAX_LENGTH;
+
  prompt.style.height="auto";
  prompt.style.height=Math.min(prompt.scrollHeight,180)+"px";
 });
+
 prompt.addEventListener("keydown",e=>{
  if(e.key==="Enter"&&!e.shiftKey){
   e.preventDefault();
-  if(getTotalUsage()>=DAILY_LIMIT){updateLimitIndicator();return}
+
+  if(getTotalUsage()>=DAILY_LIMIT){
+   updateLimitIndicator();
+   return;
+  }
+
   sendMessage();
  }
 });
 
+/* DAILY LIMIT */
 function getDailyUsage(){
  const today=new Date().toLocaleDateString();
+
  if(usage.date!==today){
-  usage={date:today,builtin:0,custom:0,days:usage.days||[]};
+  usage={
+   date:today,
+   builtin:0,
+   custom:0,
+   days:usage.days||[]
+  };
   saveUsage();
  }
+
  usage.builtin=Number(usage.builtin)||0;
  usage.custom=Number(usage.custom)||0;
+
  return usage;
 }
-function getTotalUsage(){const u=getDailyUsage();return u.builtin+u.custom}
+
+function getTotalUsage(){
+ const u=getDailyUsage();
+ return u.builtin+u.custom;
+}
+
 function getLimitColorClass(count){
- if(count<5)return "limit-blue";
- if(count<10)return "limit-green";
- if(count<15)return "limit-yellow";
+ if(count<=3)return "limit-green";
+ if(count<=6)return "limit-yellow";
  return "limit-red";
 }
+
 function recordUsage(custom){
  getDailyUsage();
+
  if(custom)usage.custom++;
  else usage.builtin++;
- usage.days.push({date:usage.date,builtin:usage.builtin,custom:usage.custom});
+
+ usage.days.push({
+  date:usage.date,
+  builtin:usage.builtin,
+  custom:usage.custom
+ });
+
  usage.days=usage.days.slice(-7);
+
  saveUsage();
  updateLimitIndicator();
 }
+
 function updateLimitIndicator(){
  const count=getTotalUsage();
  const percent=Math.min(100,count/DAILY_LIMIT*100);
  const color=getLimitColorClass(count);
+
  const circle=document.getElementById("limitCircle");
  const circleText=document.getElementById("limitCircleText");
- const colors={"limit-blue":"#3995ff","limit-green":"#35c978","limit-yellow":"#f0c541","limit-red":"#f05252"};
+
+ const colors={
+  "limit-green":"#35c978",
+  "limit-yellow":"#f0c541",
+  "limit-red":"#f05252"
+ };
+
  if(circle){
-  circle.classList.remove("limit-blue","limit-green","limit-yellow","limit-red");
+  circle.classList.remove("limit-green","limit-yellow","limit-red");
   circle.classList.add(color);
-  circle.style.background=`conic-gradient(${colors[color]} ${percent}%,#29293a ${percent}%)`;
+
+  circle.style.background=
+   `conic-gradient(${colors[color]} ${percent}%,#29293a ${percent}%)`;
  }
+
  if(circleText)circleText.textContent=`${count}/${DAILY_LIMIT}`;
+
  const send=document.getElementById("sendBtn");
- if(send)send.disabled=count>=DAILY_LIMIT||isGenerating;
- const notice=document.getElementById("limitNotice");
- if(notice){
-  if(count>=DAILY_LIMIT&&!limitNoticeDismissed)notice.style.display="flex";
-  else notice.style.display="none";
+
+ if(send){
+  send.disabled=count>=DAILY_LIMIT||isGenerating;
  }
+
+ const notice=document.getElementById("limitNotice");
+
+ if(notice){
+  if(count>=DAILY_LIMIT&&!limitNoticeDismissed){
+   notice.style.display="flex";
+  }else{
+   notice.style.display="none";
+  }
+ }
+
  const fill=document.querySelector(".progress-fill");
+
  if(fill){
   fill.style.width=percent+"%";
-  fill.classList.remove("limit-blue","limit-green","limit-yellow","limit-red");
+  fill.classList.remove("limit-green","limit-yellow","limit-red");
   fill.classList.add(color);
  }
 }
+
 function dismissLimitNotice(){
  limitNoticeDismissed=true;
  document.getElementById("limitNotice").style.display="none";
 }
 
+/* SEND MESSAGE */
 async function sendMessage(){
  if(isGenerating)return;
+
  const message=prompt.value.trim();
+
  if(!message)return;
- if(message.length>MESSAGE_MAX_LENGTH){toast("Maximum message length is 250 characters.");return}
+
+ if(message.length>MESSAGE_MAX_LENGTH){
+  toast("Maximum message length is 250 characters.");
+  return;
+ }
+
  getDailyUsage();
+
  if(getTotalUsage()>=DAILY_LIMIT){
   limitNoticeDismissed=false;
   updateLimitIndicator();
@@ -835,18 +1299,26 @@ async function sendMessage(){
  }
 
  const customKey=sessionStorage.getItem(KEY_STORAGE)||"";
+
  if(!getCurrentChat())createChat(true);
+
  showPage("chat");
+
  const chat=getCurrentChat();
+
  chat.messages.push({role:"user",content:message});
+
  recordUsage(!!customKey);
+
  renderChatTitle();
  saveChats();
+
  addMessageElement("user",message);
 
  prompt.value="";
  prompt.style.height="auto";
  document.getElementById("charCount").textContent="0/250";
+
  isGenerating=true;
  updateLimitIndicator();
 
@@ -854,12 +1326,18 @@ async function sendMessage(){
  let answer="";
 
  try{
-  let history=chat.messages.slice(-40).map(m=>({role:m.role,content:m.content}));
+  const history=chat.messages.slice(-40).map(m=>({
+   role:m.role,
+   content:m.content
+  }));
+
   const headers={"Content-Type":"application/json"};
+
   if(customKey)headers["x-groq-api-key"]=customKey;
 
   const response=await fetch("/api/chat",{
-   method:"POST",headers,
+   method:"POST",
+   headers,
    body:JSON.stringify({
     messages:history,
     mode:researchMode?"research":"chat",
@@ -870,13 +1348,23 @@ async function sendMessage(){
 
   if(!response.ok){
    let errorText="Request failed ("+response.status+")";
+
    try{
     const data=await response.json();
-    errorText=data?.error?.message||data?.reply||data?.message||errorText;
+
+    errorText=
+     data?.error?.message||
+     data?.reply||
+     data?.message||
+     errorText;
    }catch{}
+
    throw new Error(errorText);
   }
-  if(!response.body)throw new Error("Streaming is not supported by this browser");
+
+  if(!response.body){
+   throw new Error("Streaming is not supported by this browser");
+  }
 
   const reader=response.body.getReader();
   const decoder=new TextDecoder();
@@ -884,23 +1372,39 @@ async function sendMessage(){
 
   while(true){
    const {value,done}=await reader.read();
+
    if(done)break;
+
    buffer+=decoder.decode(value,{stream:true});
+
    const lines=buffer.split("\n");
    buffer=lines.pop()||"";
 
    for(const line of lines){
     if(!line.startsWith("data:"))continue;
+
     const raw=line.slice(5).trim();
+
     if(!raw||raw==="[DONE]")continue;
+
     try{
      const data=JSON.parse(raw);
-     const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";
+
+     const delta=
+      data.choices?.[0]?.delta?.content??
+      data.delta??
+      data.token??
+      data.content??
+      "";
+
      if(typeof delta==="string"&&delta){
       answer+=delta;
       updateAssistantMessage(assistantRow,answer);
      }
-     if(data.error)throw new Error(data.error.message||"API error");
+
+     if(data.error){
+      throw new Error(data.error.message||"API error");
+     }
     }catch(err){
      if(err instanceof SyntaxError)continue;
      throw err;
@@ -909,25 +1413,47 @@ async function sendMessage(){
   }
 
   if(buffer.trim().startsWith("data:")){
-   const raw=buffer.trim().slice(5).trim();
+   const raw=buffer.trim().slice(5);
+
    if(raw&&raw!=="[DONE]"){
     try{
      const data=JSON.parse(raw);
-     const delta=data.choices?.[0]?.delta?.content??data.delta??data.token??data.content??"";
+
+     const delta=
+      data.choices?.[0]?.delta?.content??
+      data.delta??
+      data.token??
+      data.content??
+      "";
+
      if(typeof delta==="string"&&delta)answer+=delta;
     }catch{}
    }
   }
-  if(!answer)throw new Error("The AI returned an empty response.");
+
+  if(!answer){
+   throw new Error("The AI returned an empty response.");
+  }
+
   finalizeAssistantMessage(assistantRow,answer);
+
   chat.messages.push({role:"assistant",content:answer});
   saveChats();
 
  }catch(error){
-  const errorMessage="Sorry, something went wrong.\n\n"+(error.message||"Please try again later.");
+  const errorMessage=
+   "Sorry, something went wrong.\n\n"+
+   (error.message||"Please try again later.");
+
   updateAssistantMessage(assistantRow,errorMessage);
-  chat.messages.push({role:"assistant",content:errorMessage});
+
+  chat.messages.push({
+   role:"assistant",
+   content:errorMessage
+  });
+
   saveChats();
+
  }finally{
   isGenerating=false;
   updateLimitIndicator();
@@ -935,30 +1461,45 @@ async function sendMessage(){
  }
 }
 
+/* PAGES */
 function showPage(page){
  currentPage=page;
+
  const chatView=document.getElementById("chatView");
  const pageView=document.getElementById("pageView");
+
  if(page==="chat"){
   chatView.style.display="flex";
   pageView.style.display="none";
+
   renderMessages();
   renderChatList();
   closeSidebar();
   updateLimitIndicator();
+
+  const chat=getCurrentChat();
+  document.getElementById("topTitle").textContent=chat?.title||"New Chat";
+
   return;
  }
+
  chatView.style.display="none";
  pageView.style.display="block";
+
  if(page==="settings")renderSettings();
  if(page==="daily")renderDaily();
+ if(page==="admin")showAdmin();
+
  closeSidebar();
  renderIcons();
 }
 
+/* SETTINGS */
 function renderSettings(){
  const key=sessionStorage.getItem(KEY_STORAGE)||"";
+
  document.getElementById("topTitle").textContent="Settings";
+
  document.getElementById("pageView").innerHTML=`
  <h2>Settings</h2>
  <div class="page-sub">Manage your Bubble AI preferences.</div>
@@ -966,6 +1507,7 @@ function renderSettings(){
  <div class="setting-card">
   <h3>Appearance</h3>
   <p>Choose how Bubble AI looks on your device.</p>
+
   <select class="setting-input" id="themeSelect" onchange="changeTheme(this.value)">
    <option value="dark" ${preferences.theme==="dark"?"selected":""}>Dark</option>
    <option value="light" ${preferences.theme==="light"?"selected":""}>Light</option>
@@ -976,22 +1518,39 @@ function renderSettings(){
  <div class="setting-card">
   <h3>Your name</h3>
   <p>Bubble AI can use your name naturally in conversations and new chat greetings.</p>
-  <input class="setting-input" id="userName" maxlength="30" placeholder="Enter your name" value="${escapeHTML(preferences.name)}">
+
+  <input class="setting-input" id="userName"
+   maxlength="30" placeholder="Enter your name"
+   value="${escapeHTML(preferences.name)}">
+
   <button class="primary-btn" onclick="saveName()">Save name</button>
  </div>
 
  <div class="setting-card">
   <div class="setting-row">
-   <div><h3>ECO Limit</h3><p>Reduce input tokens by sending less conversation history and shorten AI responses to save API usage.</p></div>
-   <input class="switch" id="ecoSwitch" type="checkbox" ${preferences.ecoLimit?"checked":""} onchange="toggleEcoLimit(this.checked)">
+   <div>
+    <h3>ECO Limit</h3>
+    <p>Reduce input tokens by sending less conversation history and shorten AI responses to save API usage.</p>
+   </div>
+
+   <input class="switch" id="ecoSwitch" type="checkbox"
+    ${preferences.ecoLimit?"checked":""}
+    onchange="toggleEcoLimit(this.checked)">
   </div>
-  <p id="ecoStatus" style="margin-top:10px">${preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled."}</p>
+
+  <p id="ecoStatus" style="margin-top:10px">
+   ${preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled."}
+  </p>
  </div>
 
  <div class="setting-card">
   <h3>Groq API Key</h3>
   <p>Use your own Groq API key. Your key is stored only in this browser session.</p>
-  <input class="setting-input" id="customKey" type="password" placeholder="gsk_..." value="${escapeHTML(key)}" autocomplete="off">
+
+  <input class="setting-input" id="customKey"
+   type="password" placeholder="gsk_..."
+   value="${escapeHTML(key)}" autocomplete="off">
+
   <button class="primary-btn" onclick="saveCustomKey()">Save API Key</button>
   <button class="danger-btn" onclick="removeCustomKey()">Remove Key</button>
  </div>
@@ -1005,102 +1564,167 @@ function renderSettings(){
  <div class="setting-card">
   <h3>About</h3>
   <p>Bubble AI · Version 3.6</p>
- </div>`;
+ </div>
+ `;
+
  renderIcons();
 }
 
 function saveName(){
  preferences.name=document.getElementById("userName").value.trim().slice(0,30);
- savePreferences();toast("Name saved");renderSettings();
+ savePreferences();
+ toast("Name saved");
+ renderSettings();
 }
+
 function toggleEcoLimit(value){
  preferences.ecoLimit=!!value;
  savePreferences();
+
  const status=document.getElementById("ecoStatus");
- if(status)status.textContent=preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled.";
+
+ if(status){
+  status.textContent=preferences.ecoLimit
+   ?"ECO Limit is enabled."
+   :"ECO Limit is disabled.";
+ }
+
  toast(preferences.ecoLimit?"ECO Limit enabled":"ECO Limit disabled");
 }
+
 function saveCustomKey(){
  const key=document.getElementById("customKey").value.trim();
- if(!key){toast("Enter an API key");return}
+
+ if(!key){
+  toast("Enter an API key");
+  return;
+ }
+
  sessionStorage.setItem(KEY_STORAGE,key);
+
  toast("Custom API key saved for this session");
  renderSettings();
 }
+
 function removeCustomKey(){
  sessionStorage.removeItem(KEY_STORAGE);
  toast("Custom API key removed");
  renderSettings();
 }
+
 function deleteAllChats(){
  if(!confirm("Delete all chats? This cannot be undone."))return;
- chats=[];currentChatId=null;saveChats();createChat();toast("All chats deleted");
+
+ chats=[];
+ currentChatId=null;
+
+ saveChats();
+ createChat();
+
+ toast("All chats deleted");
 }
 
+/* DAILY PAGE */
 function renderDaily(){
  getDailyUsage();
+
  const builtin=usage.builtin||0;
  const custom=usage.custom||0;
  const total=builtin+custom;
  const percent=Math.min(100,total/DAILY_LIMIT*100);
  const color=getLimitColorClass(total);
+
  document.getElementById("topTitle").textContent="Daily Limit";
+
  const days=usage.days.slice(-7);
  let chart="";
+
  for(let i=0;i<7;i++){
   const d=days[i];
   const count=d?(d.builtin||0)+(d.custom||0):0;
   const height=Math.max(2,Math.min(100,count/DAILY_LIMIT*100));
   const label=d?d.date.split("/").slice(0,2).join("/"):"—";
   const barColor=getLimitColorClass(count);
+
   chart+=`<div class="chart-col">
    <div class="chart-bar ${barColor}" style="height:${height}%"></div>
    <span class="chart-label">${escapeHTML(label)}</span>
   </div>`;
  }
+
  document.getElementById("pageView").innerHTML=`
  <h2>Daily Limit</h2>
  <div class="page-sub">Your local usage statistics. Usage is stored in this browser.</div>
+
  <div class="stats-grid">
   <div class="stat-card">
    <div class="stat-label">Messages used today</div>
-   <div class="stat-value">${total}<span style="font-size:13px;color:var(--muted)"> / ${DAILY_LIMIT}</span></div>
-   <div class="progress"><div class="progress-fill ${color}" style="width:${percent}%"></div></div>
+
+   <div class="stat-value">
+    ${total}<span style="font-size:13px;color:var(--muted)"> / ${DAILY_LIMIT}</span>
+   </div>
+
+   <div class="progress">
+    <div class="progress-fill ${color}" style="width:${percent}%"></div>
+   </div>
   </div>
+
   <div class="stat-card">
    <div class="stat-label">Remaining messages</div>
    <div class="stat-value">${Math.max(0,DAILY_LIMIT-total)}</div>
    <div class="stat-label" style="margin-top:8px">Resets every day</div>
   </div>
  </div>
+
  <div class="setting-card" style="margin-top:12px">
   <h3>Usage breakdown</h3>
   <p>Built-in API: ${builtin} · Custom API: ${custom}</p>
-  <p>Both counters share the same daily limit of 20 messages.</p>
+  <p>Both counters share the same daily limit of 9 messages.</p>
  </div>
+
  <div class="setting-card">
   <h3>Usage history</h3>
   <p>Messages sent during the last recorded days.</p>
   <div class="chart">${chart}</div>
  </div>
+
  <div class="setting-card">
   <h3>About Daily Limit</h3>
-  <p>The daily limit is 20 messages across built-in and custom API keys. Usage is stored locally in this browser and resets each day. Clearing browser data can reset this counter.</p>
- </div>`;
+  <p>The daily limit is 9 messages across built-in and custom API keys. Usage is stored locally in this browser and resets each day.</p>
+  <p>Green: 0–3 messages · Yellow: 4–6 messages · Red: 7–9 messages.</p>
+ </div>
+ `;
+
  renderIcons();
 }
 
+/* INITIALIZATION */
 function updateInitialView(){
  if(!chats.length){
-  const chat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now()};
-  chats.push(chat);currentChatId=chat.id;saveChats();
+  const chat={
+   id:uid(),
+   title:"New Chat",
+   messages:[],
+   createdAt:Date.now()
+  };
+
+  chats.push(chat);
+  currentChatId=chat.id;
+  saveChats();
  }
+
  applyTheme();
+
+ if(sessionStorage.getItem(ADMIN_VISIBLE_KEY)==="true"){
+  document.getElementById("adminNav").style.display="flex";
+ }
+
  renderChatList();
  renderMessages();
  renderIcons();
  updateLimitIndicator();
 }
+
 updateInitialView();
 </script>
 </body>
