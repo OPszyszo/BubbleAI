@@ -171,6 +171,15 @@ body.theme-reverse.palette-white .side-link,body.theme-reverse.palette-white .ch
 .chat-context button:hover{background:var(--panel2)}
 .chat-context button svg{width:15px;height:15px}
 .chat-context .delete-option{color:#ff687b}
+#messages{position:relative}
+.chat-lock-blur{filter:blur(8px);pointer-events:none;user-select:none}
+.chat-lock-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:#090910b8;backdrop-filter:blur(3px)}
+.chat-lock-card{width:min(360px,100%);padding:24px;border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:0 20px 60px #0009;text-align:center}
+.chat-lock-card svg{width:30px;height:30px;color:var(--accent)}
+.chat-lock-card h2{margin:12px 0 6px;font-size:20px}
+.chat-lock-card p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.chat-lock-card input{width:100%;margin-bottom:10px}
+.chat-lock-error{color:#ff687b;font-size:12px;min-height:17px;margin:0 0 8px}
 .limit-popover{position:absolute;right:12px;bottom:65px;width:220px;padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:14px;z-index:30;box-shadow:0 12px 35px #0008;text-align:center}
 .donut{width:112px;height:112px;border-radius:50%;margin:5px auto 13px;display:grid;place-items:center;position:relative}
 .donut:before{content:"";position:absolute;inset:10px;background:var(--panel);border-radius:50%}
@@ -454,6 +463,7 @@ let researchMode=false,isGenerating=false,currentPage="chat",usage=loadUsage();
 let preferences=loadPreferences(),limitNoticeDismissed=false;
 let settingsClickCount=0,settingsClickTimer=null,chatSearchOpen=false;
 let contextMenu=null,limitPopover=null,longPressTimer=null,suppressChatClick=false;
+let unlockedChatIds=new Set();
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function loadChats(){
@@ -482,7 +492,7 @@ function normalizeWeeklyDays(raw){
 function pruneWeeklyDays(days){
  // Keep manually edited history; the admin can set usage for any past date.
  const max=getLocalDateKey();
- Object.keys(days).forEach(k=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(k)||k>max)delete days[k]});
+ Object.keys(days).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k>max)delete days[k]});
  return days;
 }
 function loadUsage(){
@@ -689,6 +699,7 @@ function createChat(keepResearch=false){
 }
 function selectChat(id){
  const chat=chats.find(c=>c.id===id);if(!chat)return;
+ unlockedChatIds.delete(id);
  draftChat=null;currentChatId=id;researchMode=false;updateResearchButton();
  showPage("chat");renderChatList();renderMessages();
  document.getElementById("topTitle").textContent=chat.title||"New Chat";syncDocumentTitle("chat");closeSidebar();
@@ -741,7 +752,7 @@ function openChatContext(id,anchor){
  menu.style.top=Math.min(r.bottom,window.innerHeight-220)+"px";
  const options=[
  ["pencil","Rename chat",()=>renameChat(id)],
- ["lock","Lock chat (Soon)",()=>toast("Chat locking is coming soon.")],
+ [chat.locked?"lock-open":"lock",chat.locked?"Unlock / change PIN":"Lock chat",()=>chat.locked?(unlockedChatIds.has(id)?changeOrRemoveChatPin(id):selectChat(id)):setupChatPin(id)],
  [chat.pinned?"pin-off":"pin",chat.pinned?"Unpin chat":"Pin chat",()=>togglePin(id)],
  ["trash-2","Delete chat",()=>deleteChat(id),"delete-option"]
  ];
@@ -755,6 +766,10 @@ function openChatContext(id,anchor){
 }
 function outsideContext(e){if(contextMenu&&!contextMenu.contains(e.target))closeChatContext()}
 function closeChatContext(){if(contextMenu){contextMenu.remove();contextMenu=null}}
+function changeOrRemoveChatPin(id){
+ const chat=chats.find(c=>c.id===id);if(!chat)return;
+ showPowerModal("Chat security","<p>What would you like to do with this chat PIN?</p>",[{label:"Keep PIN"},{label:"Change PIN",primary:true,action:()=>setupChatPin(id)},{label:"Remove lock",action:()=>{chat.locked=false;delete chat.pinHash;unlockedChatIds.delete(id);saveChats();renderChatList();renderMessages();toast("Chat lock removed")}}]);
+}
 function renameChat(id){
  const chat=(draftChat&&draftChat.id===id)?draftChat:chats.find(c=>c.id===id);if(!chat)return;
  document.getElementById("renameModalBackdrop")?.remove();
@@ -822,7 +837,44 @@ function renderMessages(){
   w.innerHTML='<div class="welcome-logo"><i data-lucide="message-circle"></i></div><h1></h1><p>Ask anything. Explore ideas, get answers, write code and learn something new with Bubble AI.</p>';
   w.querySelector("h1").textContent=greeting();box.appendChild(w);
  }else chat.messages.forEach(m=>addMessageElement(m.role,m.content));
+ if(chat?.locked&&!unlockedChatIds.has(chat.id))showChatLockOverlay(chat,box);
  box.scrollTop=box.scrollHeight;renderIcons();
+}
+async function hashChatPin(pin){
+ const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("BubbleAI-chat-lock:"+pin));
+ return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function setupChatPin(id){
+ const chat=chats.find(c=>c.id===id)||(draftChat?.id===id?draftChat:null);if(!chat)return;
+ const wrap=document.createElement("div");wrap.className="power-modal-backdrop";wrap.id="chatPinSetupModal";
+ wrap.innerHTML=`<section class="power-modal" role="dialog" aria-modal="true"><div class="power-modal-mark"><i data-lucide="lock"></i></div><h2>Lock chat</h2><div class="power-modal-copy"><p>Create a PIN for this chat. Use 4–9 characters.</p><input class="setting-input" id="chatPinFirst" type="password" minlength="4" maxlength="9" autocomplete="new-password" placeholder="Enter PIN (4–9 characters)"><input class="setting-input" id="chatPinConfirm" type="password" minlength="4" maxlength="9" autocomplete="new-password" placeholder="Confirm PIN"><p id="chatPinSetupError" class="chat-lock-error"></p></div><div class="power-modal-actions"><button class="power-modal-secondary" id="chatPinCancel">Cancel</button><button class="power-modal-primary" id="chatPinSave">Lock chat</button></div></section>`;
+ document.body.appendChild(wrap);renderIcons();
+ wrap.querySelector("#chatPinCancel").onclick=()=>wrap.remove();
+ wrap.querySelector("#chatPinSave").onclick=async()=>{
+  const a=wrap.querySelector("#chatPinFirst").value,b=wrap.querySelector("#chatPinConfirm").value,err=wrap.querySelector("#chatPinSetupError");
+  if(a.length<4||a.length>9){err.textContent="PIN must contain 4 to 9 characters.";return}
+  if(a!==b){err.textContent="PINs do not match.";return}
+  const target=chats.find(c=>c.id===id)||(draftChat?.id===id?draftChat:null);if(!target)return;
+  target.pinHash=await hashChatPin(a);target.locked=true;unlockedChatIds.add(id);
+  if(draftChat?.id===id){commitDraftChat()}else saveChats();
+  wrap.remove();renderChatList();renderMessages();toast("Chat locked with your PIN");
+ };
+}
+function showChatLockOverlay(chat,box){
+ box.querySelectorAll(":scope > *").forEach(el=>el.classList.add("chat-lock-blur"));
+ const overlay=document.createElement("div");overlay.className="chat-lock-overlay";
+ overlay.innerHTML=`<div class="chat-lock-card"><i data-lucide="lock"></i><h2>Chat locked</h2><p>Enter your PIN to view this conversation.</p><input class="setting-input" id="chatUnlockPin" type="password" maxlength="9" autocomplete="current-password" placeholder="Enter chat PIN"><div class="chat-lock-error" id="chatUnlockError"></div><button class="primary-btn" id="chatUnlockButton">Unlock chat</button></div>`;
+ box.appendChild(overlay);
+ const input=overlay.querySelector("#chatUnlockPin"),unlock=async()=>{
+  const hash=await hashChatPin(input.value);if(hash===chat.pinHash){unlockedChatIds.add(chat.id);renderMessages();toast("Chat unlocked");}
+  else{overlay.querySelector("#chatUnlockError").textContent="Incorrect PIN. Try again.";input.value="";input.focus()}
+ };
+ overlay.querySelector("#chatUnlockButton").onclick=unlock;input.addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});setTimeout(()=>input.focus(),30);
+}
+function unlockOrChangeChatPin(id){
+ const chat=chats.find(c=>c.id===id);if(!chat)return;
+ if(!chat.locked)return setupChatPin(id);
+ showPowerModal("Remove chat lock?","<p>To change or remove the PIN, first unlock the chat by entering its current PIN.</p>",[{label:"Cancel"},{label:"Open chat",primary:true,action:()=>selectChat(id)}]);
 }
 function renderChatTitle(){
  const chat=getCurrentChat();if(!chat)return;
@@ -933,6 +985,8 @@ function getDailyUsage(){
  const today=getLocalDateKey();
  if(usage.date!==today){usage={date:today,builtin:0,custom:0,days:pruneWeeklyDays(normalizeWeeklyDays(usage.days))};saveUsage()}
  usage.builtin=Number(usage.builtin)||0;usage.custom=Number(usage.custom)||0;
+ if(!usage.days||typeof usage.days!=="object")usage.days={};
+ usage.days[today]=usage.builtin+usage.custom;
  return usage;
 }
 function getTotalUsage(){const u=getDailyUsage();return u.builtin+u.custom}
@@ -968,6 +1022,7 @@ document.getElementById("limitCircle").onclick=toggleLimitPopover;
 
 /* SEND + STREAMING */
 async function sendMessage(){
+ if(getCurrentChat()?.locked&&!unlockedChatIds.has(getCurrentChat().id)){toast("Unlock this chat before sending a message.");return}
  if(isGenerating)return;
  const message=prompt.value.trim();if(!message)return;
  if(message.length>250){toast("Maximum message length is 250 characters.");return}
@@ -1176,7 +1231,7 @@ function renderDaily(){
  getDailyUsage();
  const builtin=usage.builtin||0,custom=usage.custom||0,total=builtin+custom,limit=dailyMessageLimit();
  const percent=Math.min(100,total/limit*100),color=getLimitColorClass(total);
- const today=new Date(),week=[];
+ const today=new Date();usage.days[getLocalDateKey(today)]=total;saveUsage();const week=[];
  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const k=getLocalDateKey(d);week.push({date:d,count:Number(usage.days[k])||0})}
  const weeklyTotal=week.reduce((s,d)=>s+d.count,0),average=(weeklyTotal/7).toFixed(1);
  const max=Math.max(9,...week.map(d=>d.count));
