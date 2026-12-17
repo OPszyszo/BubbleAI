@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bubble AI</title>
+<title>BubbleAI | New Chat</title>
 <link rel="icon" type="image/png" href="./assets/old.png?v=1">
 <link rel="shortcut icon" type="image/png" href="./assets/old.png?v=1">
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -156,10 +156,15 @@ body.light .message-content code{background:#e8e8f1;color:#39394d}
 body.light .message-content th{background:#e8e8f1}
 body.light .toast{background:#fff;color:#20202c}
 body.light .limit-circle::before{background:#fff}
-body.palette-green{--bg:#071411;--panel:#0d211c;--panel2:#14352c;--border:#285044;--accent:#54d6ad;--input:#10251f;--code:#0d211c}
+body.palette-black{--bg:#080808;--panel:#111;--panel2:#1b1b1b;--border:#303030;--text:#f5f5f5;--muted:#a0a0a0;--accent:#8b7cff;--input:#141414;--code:#111}
 body.palette-white{--bg:#f4f4f4;--panel:#fff;--panel2:#e9e9e9;--border:#d5d5d5;--text:#171717;--muted:#777;--accent:#222;--input:#fff;--code:#eee}
-body.theme-reverse.palette-white{--bg:#080808;--panel:#151515;--panel2:#242424;--border:#393939;--text:#f5f5f5;--muted:#aaa;--input:#151515;--code:#151515}
-body.theme-reverse.palette-blue,body.theme-reverse.palette-green{--bg:#f4f4f4;--panel:#fff;--panel2:#e9e9e9;--border:#d5d5d5;--text:#171717;--muted:#777;--input:#fff;--code:#eee}
+body.palette-blue{--bg:#0b1020;--panel:#111a30;--panel2:#1b2945;--border:#2b3c5d;--text:#f4f6ff;--muted:#9baac7;--accent:#8b7cff;--input:#121d34;--code:#111a30}
+body.palette-green{--bg:#071411;--panel:#0d211c;--panel2:#14352c;--border:#285044;--text:#effff9;--muted:#94b6a9;--accent:#54d6ad;--input:#10251f;--code:#0d211c}
+body.palette-red{--bg:#080808;--panel:#151010;--panel2:#241414;--border:#4b2424;--text:#fff4f4;--muted:#c19b9b;--accent:#f05252;--input:#151010;--code:#151010}
+body.theme-reverse.palette-white{--bg:#f4f4f4;--panel:#fff;--panel2:#e9e9e9;--border:#d5d5d5;--text:#171717;--muted:#777;--input:#fff;--code:#eee}
+body.theme-reverse.palette-white .sidebar{background:#fff;border-right-color:#d5d5d5}
+body.theme-reverse.palette-white .main{background:#ededed}
+body.theme-reverse.palette-white .side-link,body.theme-reverse.palette-white .chat-item{color:#222}
 .chat-search{width:100%;padding:9px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;outline:none}
 .chat-context{position:fixed;z-index:110;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:6px;width:190px;box-shadow:0 12px 35px #0008}
 .chat-context button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;background:transparent;color:var(--text);font-size:12px;text-align:left;border-radius:7px}
@@ -171,20 +176,45 @@ body.theme-reverse.palette-blue,body.theme-reverse.palette-green{--bg:#f4f4f4;--
 .donut:before{content:"";position:absolute;inset:10px;background:var(--panel);border-radius:50%}
 .donut strong{position:relative;font-size:22px}
 .limit-popover p{font-size:11px;color:var(--muted);margin:5px 0}
-.theme-swatches{display:flex;gap:15px;align-items:center;margin-top:15px}
-.theme-swatch{width:39px;height:39px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.theme-swatches{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.theme-option{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--text);font-size:11px;padding:5px 7px;border-radius:10px;cursor:pointer}
+.theme-option:hover{background:var(--panel2)}
+.theme-swatch{width:34px;height:34px;flex-shrink:0;border-radius:50%;border:2px solid #777;cursor:pointer;position:relative;display:grid;place-items:center}
 .theme-swatch.selected{outline:2px solid var(--accent);outline-offset:3px}
+.theme-swatch.black-ball{background:#050505;border-color:#777}
+.theme-swatch.white-ball{background:#fff;border-color:#999}
+.theme-swatch.locked-ball{opacity:.68;cursor:not-allowed}
+.theme-swatch.locked-ball:after{content:"";position:absolute;inset:0;border-radius:50%;background:#0008}
+.theme-swatch.locked-ball svg{position:relative;z-index:1;width:15px;height:15px;color:#fff}
+.theme-plus-label{color:#d9bd73;font-size:10px;font-weight:700;margin-left:4px}
 .reverse-row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:12px}
 .eco-switch:checked{background:#35c978!important}
 .eco-growing{animation:ecoPulse .55s ease infinite alternate}
 .eco-growing:after{content:"✦ ✧ ✦";position:absolute;left:-12px;top:-18px;color:#35c978;font-size:13px;animation:ecoGrow 1s ease infinite}
 @keyframes ecoPulse{to{box-shadow:0 0 13px #35c97888}}
 @keyframes ecoGrow{0%{transform:translateY(5px);opacity:0}50%{opacity:1}100%{transform:translateY(-9px);opacity:0}}
-.power-card{position:relative;overflow:hidden;background:linear-gradient(120deg,#17112c,#241c36,#332512);border:1px solid #80602e}
-.power-card:before{content:"";position:absolute;inset:-100%;background:linear-gradient(110deg,transparent 40%,#f2c75a22 50%,transparent 60%);animation:powerFlow 5s linear infinite;pointer-events:none}
-@keyframes powerFlow{to{transform:translateX(50%)}}
-.power-title{font-size:18px!important;background:linear-gradient(90deg,#d6aaff,#ffe18a,#c49aff);background-clip:text;-webkit-background-clip:text;color:transparent}
-.power-tag{color:#f5d77b!important;font-weight:700}
+ .power-card{position:relative;overflow:hidden;background:#111018;border:1px solid #393044;padding:0!important}
+.power-card-head{padding:21px 20px 18px;border-bottom:1px solid #30283b;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;background:#171321}
+.power-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.power-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;background:#282039;border:1px solid #59446e;color:#e3c66e}
+.power-mark svg{width:18px;height:18px}
+.power-title{font-size:17px!important;letter-spacing:-.3px;margin:0 0 4px!important;color:#f2eaf8}
+.power-subtitle{font-size:11px;color:#a99bb5;line-height:1.45}
+.power-badge{font-size:9px;font-weight:800;letter-spacing:1.1px;color:#e5ca78;border:1px solid #665331;border-radius:20px;padding:6px 9px;white-space:nowrap;background:#292316}
+.power-body{padding:18px 20px 20px}
+.power-intro{font-size:12px!important;color:#b8adbf!important;line-height:1.6!important;margin:0 0 15px!important}
+.power-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.power-feature{display:flex;align-items:flex-start;gap:9px;padding:11px 10px;border:1px solid #30283a;border-radius:9px;background:#17141e;min-width:0}
+.power-feature-icon{width:25px;height:25px;border-radius:7px;display:grid;place-items:center;flex-shrink:0;background:#292238;color:#c7b1df}
+.power-feature-icon svg{width:13px;height:13px}
+.power-feature span{font-size:10px;line-height:1.45;color:#e2dce8}
+.power-feature small{display:block;color:#96899f;font-size:9px;margin-top:2px}
+.power-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:15px;border-top:1px solid #30283a}
+.power-price-label{font-size:9px;color:#95889f;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.power-price{font-size:15px;font-weight:750;color:#e6cf8a}
+.power-soon{border:1px solid #514332;background:#292316;color:#e6cf8a;border-radius:8px;padding:9px 13px;font-size:10px;font-weight:700;cursor:pointer}
+.power-soon:hover{background:#352c1b}
+@media(max-width:520px){.power-card-head{padding:17px 15px}.power-body{padding:15px}.power-features{grid-template-columns:1fr}.power-footer{align-items:flex-end}}
 @media(max-width:700px){
 .sidebar{position:fixed;z-index:12;top:0;bottom:0;left:0;transform:translateX(-105%);box-shadow:10px 0 35px #0008}
 .sidebar.open{transform:translateX(0)}
@@ -205,15 +235,111 @@ body.theme-reverse.palette-blue,body.theme-reverse.palette-green{--bg:#f4f4f4;--
 /* Desktop compatibility and layout safeguards */
 html,body{width:100%;min-width:320px}
 body{height:100vh;height:100dvh}
-.app{width:100%;min-width:0;height:100vh;height:100dvh}
-.main{min-width:0;min-height:0;height:100vh;height:100dvh}
+.app{width:calc(100vw / var(--ui-scale,1));min-width:0;height:calc(100dvh / var(--ui-scale,1));zoom:var(--ui-scale,1)}
+.main{min-width:0;min-height:0;height:100%}
 .content{min-width:0;min-height:0}
 .messages,.composer-area,.page{box-sizing:border-box;min-width:0}
 @media(min-width:701px){
- .sidebar{height:100vh;height:100dvh;position:relative;transform:none}
- .main{height:100vh;height:100dvh}
+ .sidebar{height:100%;position:relative;transform:none}
+ .main{height:100%}
  .messages,.composer-area{max-width:900px}
 }
+
+/* Resolution-aware UI scaling. The whole interface is scaled to fit the available viewport. */
+@media(max-height:650px){.topbar{height:52px}.messages{padding-top:16px;padding-bottom:14px}.page{padding-top:20px;padding-bottom:20px}.setting-card,.stat-card{padding:13px;margin-bottom:9px}}
+@media(min-width:1400px){.messages,.composer-area,.page{max-width:980px}}
+
+
+/* White theme: every fixed dark surface follows the selected palette. */
+body.palette-white .sidebar{background:#ededed;border-right-color:#d5d5d5}
+body.palette-white .topbar{background:#f8f8f8}
+body.palette-white .chat-item{color:#555}
+body.palette-white .chat-item.active,body.palette-white .chat-item:hover{background:#dedede;color:#111}
+body.palette-white .brand-icon{background:#fff;border:1px solid #d5d5d5}
+body.palette-white .side-btn{background:#fff;color:#171717}
+body.palette-white .side-link{color:#555}
+body.palette-white .icon-btn{background:#fff;color:#444}
+body.palette-white .tool-btn{background:#eee;color:#444}
+body.palette-white .message-content code{background:#e5e5e5;color:#222}
+body.palette-white .message-content th{background:#e5e5e5}
+body.palette-white .avatar{background:#e5e5e5;color:#333}
+body.palette-white .avatar.user{background:#d7d7d7;color:#111}
+body.palette-white .composer{background:#fff;border-color:#ccc}
+body.palette-white .power-card{background:#111018;color:#f4f4fa}
+.brand-icon{overflow:hidden}
+.brand-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.theme-swatch.power-blue{background:linear-gradient(135deg,#101b43 0%,#4c4fc1 48%,#a27aff 100%);border-color:#7566d8}
+.theme-swatch.power-green{background:linear-gradient(135deg,#071d2c 0%,#087e83 52%,#7ce4b5 100%);border-color:#48a99d}
+.theme-swatch.power-mono{background:linear-gradient(135deg,#ff4545 0%,#a50f20 48%,#111 52%,#000 100%);border-color:#b52c39}
+.theme-swatch.locked-ball:after{background:#0007}
+.theme-power-tag{font-size:9px;font-weight:800;letter-spacing:.8px;color:#c7a8ff;border:1px solid #5b477c;padding:3px 6px;border-radius:20px}
+.power-card{background:linear-gradient(145deg,#111018,#171222 58%,#21182b)!important;border-color:#54436a!important}
+.power-card:before{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(110deg,transparent 15%,#9b79ff12 40%,#e6c76d16 52%,transparent 78%);background-size:220% 100%;animation:powerSweep 8s ease-in-out infinite}
+.power-card>*{position:relative;z-index:1}
+@keyframes powerSweep{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+.power-mark{position:relative;overflow:hidden;background:linear-gradient(135deg,#33234f,#5b3e78 55%,#8c6b43);border-color:#80659a;box-shadow:0 0 24px #a77cff22}
+.power-mark:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 40%,#fff8 50%,transparent 60%);transform:translateX(-70%);animation:powerMarkShine 4.5s ease-in-out infinite}
+@keyframes powerMarkShine{0%,60%,100%{transform:translateX(-70%)}80%{transform:translateX(70%)}}
+.power-feature{background:#ffffff08;border-color:#ffffff17;transition:transform .18s,border-color .18s,background .18s}
+.power-feature:hover{transform:translateY(-2px);border-color:#9274b5;background:#ffffff0d}
+.power-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.power-trial-btn{border:1px solid #8a75bd;background:#33264a;color:#f4eaff;border-radius:8px;padding:9px 13px;font-size:10px;font-weight:800;letter-spacing:.4px}
+.power-trial-btn:hover{background:#44315f}
+.power-modal-backdrop{position:fixed;inset:0;z-index:300;background:#05050bd9;display:grid;place-items:center;padding:18px;backdrop-filter:blur(7px)}
+.power-modal{width:min(440px,100%);background:#15121d;border:1px solid #59466f;border-radius:18px;padding:23px;color:#f5f0fa;box-shadow:0 24px 80px #0009;animation:powerModalIn .22s ease-out}
+@keyframes powerModalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.power-modal-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#46305f,#8062a5,#a98a52);display:grid;place-items:center;color:#fff;margin-bottom:15px}
+.power-modal h2{font-size:20px;margin:0 0 9px;letter-spacing:-.4px}
+.power-modal p{font-size:12px;line-height:1.65;color:#bdb2c9;margin:0 0 13px}
+.power-modal ul{padding-left:18px;margin:10px 0 17px;color:#ded5e7;font-size:11px;line-height:1.8}
+.power-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.power-modal-actions button{border-radius:8px;padding:10px 15px;font-size:11px;font-weight:700}
+.power-modal-primary{border:1px solid #8d75b6;background:#60477c;color:#fff}
+.power-modal-secondary{border:1px solid #494052;background:#211c29;color:#d9d0e2}
+.eco-switch:checked{box-shadow:0 0 0 3px #35c97820,0 0 14px #35c97855!important}
+.eco-switch:checked:before{box-shadow:0 0 7px #35c97899}
+.eco-growing{animation:ecoSwitchGlow 3s cubic-bezier(.2,.8,.2,1) both!important}
+.eco-growing:after{content:"✦";position:absolute;left:15px;top:-15px;color:#54e89a;font-size:13px;animation:ecoSparkle 1s ease-in-out 3}
+@keyframes ecoSwitchGlow{0%{box-shadow:0 0 0 0 #35c97800}25%{box-shadow:0 0 0 6px #35c97820,0 0 20px #35c97899}70%{box-shadow:0 0 0 3px #35c97818,0 0 12px #35c97866}100%{box-shadow:0 0 0 0 #35c97800}}
+@keyframes ecoSparkle{0%,100%{opacity:0;transform:translateY(5px) scale(.7)}50%{opacity:1;transform:translateY(-8px) scale(1.2)}}
+
+
+/* Bubble POWER gradient palettes: menu is the first colour, workspace the second. */
+body.palette-blue .sidebar{background:linear-gradient(155deg,#102b68 0%,#263b91 55%,#3f4db5 100%);border-right-color:#5364bd}
+body.palette-blue .main{background:linear-gradient(135deg,#171044 0%,#30206d 48%,#17102f 100%)}
+body.palette-green .sidebar{background:linear-gradient(155deg,#063c86 0%,#087eaa 55%,#16a4bd 100%);border-right-color:#168eaa}
+body.palette-green .main{background:linear-gradient(135deg,#063b31 0%,#087e66 52%,#05251f 100%)}
+body.palette-red .sidebar{background:linear-gradient(155deg,#8f101b 0%,#bd2630 55%,#e04444 100%);border-right-color:#a92b35}
+body.palette-red .main{background:linear-gradient(135deg,#080808 0%,#160b0c 55%,#050505 100%)}
+body.palette-blue.theme-reverse .sidebar{background:linear-gradient(155deg,#171044,#30206d,#17102f)}
+body.palette-blue.theme-reverse .main{background:linear-gradient(135deg,#102b68,#263b91,#3f4db5)}
+body.palette-green.theme-reverse .sidebar{background:linear-gradient(155deg,#063b31,#087e66,#05251f)}
+body.palette-green.theme-reverse .main{background:linear-gradient(135deg,#063c86,#087eaa,#16a4bd)}
+body.palette-red.theme-reverse .sidebar{background:linear-gradient(155deg,#080808,#160b0c,#050505)}
+body.palette-red.theme-reverse .main{background:linear-gradient(135deg,#8f101b,#bd2630,#e04444)}
+body.palette-blue .topbar,body.palette-green .topbar,body.palette-red .topbar{background:color-mix(in srgb,var(--panel) 76%,transparent)}
+.power-card.trial-canceled{background:linear-gradient(135deg,#3b210b,#7c3d0b,#a95713)!important;border-color:#e28b36!important}
+.power-card.trial-canceled .power-badge,.power-card.trial-canceled .power-price{color:#ffd39b;border-color:#e49a4b}
+.power-status-canceled{display:inline-flex;padding:5px 9px;border-radius:20px;background:#ff9b3d;color:#291300;font-size:9px;font-weight:900;letter-spacing:1px}
+
+
+body.palette-custom{--bg:#111;--panel:#181818;--panel2:#222;--border:color-mix(in srgb,var(--custom-power-color) 45%,#333);--text:#f7f5ff;--muted:#b9b3c9;--accent:var(--custom-power-color);--input:#17151c;--code:#17151c}
+body.palette-custom .sidebar{background:linear-gradient(155deg,color-mix(in srgb,var(--custom-power-color) 72%,#101018),color-mix(in srgb,var(--custom-power-color) 28%,#09090d));border-right-color:var(--custom-power-color)}
+body.palette-custom .main{background:linear-gradient(135deg,#09090d 0%,color-mix(in srgb,var(--custom-power-color) 30%,#09090d) 55%,#09090d 100%)}
+body.palette-custom.theme-reverse .sidebar{background:linear-gradient(135deg,#09090d,color-mix(in srgb,var(--custom-power-color) 30%,#09090d))}
+body.palette-custom.theme-reverse .main{background:linear-gradient(155deg,color-mix(in srgb,var(--custom-power-color) 72%,#101018),color-mix(in srgb,var(--custom-power-color) 28%,#09090d))}
+.power-custom{background:conic-gradient(from 40deg,#ff4b80,#9a5bff,#3ca8ff,#ff4b80)}
+.custom-color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;color:var(--muted);font-size:12px}
+.custom-color-row input[type=color]{width:54px;height:38px;border:1px solid var(--border);border-radius:9px;background:var(--panel);padding:3px;cursor:pointer}
+.rename-preview{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);overflow-wrap:anywhere}
+.setting-label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}
+.power-card.trial-canceled .power-feature{background:rgba(255,190,115,.17)!important;border-color:rgba(255,205,150,.34)!important}
+.power-card.trial-canceled .power-feature-icon{background:rgba(255,215,170,.28)!important;color:#ffe0b9!important}
+.power-card.trial-canceled .power-card-head{background:linear-gradient(110deg,#8a430d,#bd681e)!important}
+.eco-leaf-orbit{position:absolute;inset:-22px;pointer-events:none}
+.eco-leaf{position:absolute;left:50%;top:50%;font-size:14px;color:#62c982;animation:leafOrbit 1.15s ease-in-out 2 forwards}
+@keyframes leafOrbit{0%{transform:translate(-50%,-50%) rotate(0) translateX(0) scale(.5);opacity:0}15%{opacity:1}75%{transform:translate(-50%,-50%) rotate(270deg) translateX(28px) scale(1)}100%{transform:translate(-50%,-50%) rotate(360deg) translateX(0) scale(.15);opacity:0}}
+.eco-switch.eco-finish:checked{background:#35c978!important;box-shadow:0 0 0 3px #35c97822,0 0 12px #35c97855!important}
 
 </style>
 </head>
@@ -221,7 +347,7 @@ body{height:100vh;height:100dvh}
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeSidebar()"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="brand"><div class="brand-icon"><i data-lucide="bubble"></i></div>Bubble AI</div>
+<div class="brand"><div class="brand-icon"><img src="./assets/old.png?v=1" alt="Bubble AI" onerror="this.style.display='none'"></div>Bubble AI</div>
 <button class="side-btn" onclick="createChat()"><i data-lucide="plus"></i> New Chat</button>
 <div class="side-section">YOUR CHATS</div>
 <button class="side-link" id="searchChatsBtn" onclick="toggleChatSearch()"><i data-lucide="search"></i> Search chats</button>
@@ -240,7 +366,6 @@ body{height:100vh;height:100dvh}
 <div class="top-title" id="topTitle">New Chat</div>
 </div>
 <div class="top-actions">
-<span class="model-label">GPT · Groq</span>
 <button class="icon-btn" title="Rename current chat" onclick="renameCurrentChat()"><i data-lucide="square-pen"></i></button>
 </div>
 </header>
@@ -248,7 +373,7 @@ body{height:100vh;height:100dvh}
 <div class="messages" id="messages"></div>
 <div class="composer-area">
 <div class="limit-notice" id="limitNotice" style="display:none">
-<span><i data-lucide="alert-circle"></i> Daily message limit reached (9/9)</span>
+<span><i data-lucide="alert-circle"></i> Daily message limit reached</span>
 <button onclick="dismissLimitNotice()" title="Dismiss"><i data-lucide="x"></i></button>
 </div>
 <div class="composer" id="composer">
@@ -275,10 +400,11 @@ body{height:100vh;height:100dvh}
 <div class="toast" id="toast"></div>
 
 <script>
-const DAILY_LIMIT=9,MESSAGE_MAX_LENGTH=250;
+const FREE_DAILY_LIMIT=9,POWER_DAILY_LIMIT=15,MESSAGE_MAX_LENGTH=250;
 const CHAT_STORAGE="bubble_chats_v35",USAGE_STORAGE="bubble_usage_v35";
 const KEY_STORAGE="bubble_groq_key",PREF_STORAGE="bubble_preferences_v36";
 const ADMIN_VISIBLE_KEY="bubble_admin_visible",ADMIN_UNLOCKED_KEY="bubble_admin_unlocked";
+const POWER_TRIAL_KEY="bubble_power_trial_v1",POWER_ACTIVE_KEY="bubble_power_subscription_active_v1";
 const ADMIN_PIN_HASH="2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731";
 
 let chats=loadChats(),currentChatId=chats[0]?.id||null,draftChat=null;
@@ -293,6 +419,10 @@ function loadChats(){
 }
 function saveChats(){localStorage.setItem(CHAT_STORAGE,JSON.stringify(chats))}
 function getCurrentChat(){return draftChat&&draftChat.id===currentChatId?draftChat:chats.find(c=>c.id===currentChatId)}
+function syncDocumentTitle(page=currentPage){
+ if(page==="chat")document.title=`BubbleAI | ${getCurrentChat()?.title||"New Chat"}`;
+ else document.title=`BubbleAI | ${{settings:"Settings",daily:"Daily Limit",admin:"Admin"}[page]||"Bubble AI"}`;
+}
 function commitDraftChat(){
  if(!draftChat)return;
  if(!chats.some(c=>c.id===draftChat.id))chats.unshift(draftChat);
@@ -321,8 +451,14 @@ function loadUsage(){
 }
 function saveUsage(){usage.days=pruneWeeklyDays(normalizeWeeklyDays(usage.days));localStorage.setItem(USAGE_STORAGE,JSON.stringify(usage))}
 function loadPreferences(){
- try{return{name:"",ecoLimit:false,theme:"system",colorTheme:"blue",themeReverse:false,...JSON.parse(localStorage.getItem(PREF_STORAGE)||"{}")}}
- catch{return{name:"",ecoLimit:false,theme:"system",colorTheme:"blue",themeReverse:false}}
+ const defaults={name:"",ecoLimit:false,theme:"dark",colorTheme:"black",themeReverse:false,customColor:"#7257d9",ttsEnabled:false,ttsLang:"en-US",ttsVoice:""};
+ try{
+  const saved={...defaults,...JSON.parse(localStorage.getItem(PREF_STORAGE)||"{}")} ;
+  if(!["black","white","blue","green","red","custom"].includes(saved.colorTheme))saved.colorTheme="black";
+  saved.customColor=/^#[0-9a-fA-F]{6}$/.test(saved.customColor)?saved.customColor:"#7257d9";
+  saved.themeReverse=!!saved.themeReverse;
+  return saved;
+ }catch{return defaults}
 }
 function savePreferences(){localStorage.setItem(PREF_STORAGE,JSON.stringify(preferences))}
 function toast(msg){
@@ -330,26 +466,61 @@ function toast(msg){
  clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2300);
 }
 function renderIcons(){if(window.lucide)lucide.createIcons()}
+
+function ttsAvailable(){return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window}
+function speakBubbleReply(text){
+ if(!preferences.ttsEnabled||!powerActive()||!ttsAvailable()||!text)return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(String(text).replace(/```[\s\S]*?```/g," code block ").replace(/https?:\/\/\S+/g," link "));
+ utterance.lang=preferences.ttsLang||"en-US";
+ const voices=window.speechSynthesis.getVoices();
+ utterance.voice=voices.find(v=>v.name===preferences.ttsVoice)||voices.find(v=>v.lang===utterance.lang)||null;
+ window.speechSynthesis.speak(utterance);
+}
+function initTTSSettings(){
+ const lang=document.getElementById("ttsLang"),voice=document.getElementById("ttsVoice");if(!lang||!voice)return;
+ lang.value=preferences.ttsLang||"en-US";
+ const fill=()=>{const old=preferences.ttsVoice;voice.innerHTML='<option value="">Default voice</option>';
+  if(ttsAvailable())window.speechSynthesis.getVoices().forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=`${v.name} (${v.lang})`;voice.appendChild(o)});
+  voice.value=old;
+ };
+ fill();if(ttsAvailable())window.speechSynthesis.onvoiceschanged=fill;
+}
+function updateTTSOptions(){preferences.ttsVoice=document.getElementById("ttsVoice")?.value||"";preferences.ttsLang=document.getElementById("ttsLang")?.value||"en-US";savePreferences();initTTSSettings()}
+function toggleTTS(value){if(!powerActive()){showPowerTrialModal();return}if(value&&!ttsAvailable()){toast("Text to Speech is not supported in this browser.");return}preferences.ttsEnabled=!!value;savePreferences();toast(value?"Text to Speech enabled":"Text to Speech disabled")}
+function previewTTS(){if(!ttsAvailable()){toast("Text to Speech is not supported in this browser.");return}updateTTSOptions();speakBubbleReply("Hello! This is a preview of the Bubble AI voice.");}
+
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
 /* THEME */
+function getPowerTrial(){try{return JSON.parse(localStorage.getItem(POWER_TRIAL_KEY)||"null")}catch{return null}}
+function powerTrialActive(){const t=getPowerTrial();return !!(t&&t.claimed&&!t.canceled&&t.endsAt&&Date.now()<t.endsAt)}
+function powerActive(){return powerTrialActive()||localStorage.getItem(POWER_ACTIVE_KEY)==="true"}
+function dailyMessageLimit(){return powerActive()?POWER_DAILY_LIMIT:FREE_DAILY_LIMIT}
+function powerPinLimit(){return powerActive()?5:3}
 function applyTheme(){
- document.body.classList.remove("light","palette-blue","palette-green","palette-white","theme-reverse");
- const palette=preferences.colorTheme||"blue";
- document.body.classList.add("palette-"+palette);
- if(preferences.themeReverse)document.body.classList.add("theme-reverse");
- if(!preferences.colorTheme){
-  let light=preferences.theme==="light"||(preferences.theme==="system"&&matchMedia("(prefers-color-scheme: light)").matches);
-  document.body.classList.toggle("light",light);
- }
+ document.body.classList.remove("light","palette-black","palette-blue","palette-green","palette-red","palette-white","palette-custom","theme-reverse");
+ const allowed=["black","white","blue","green","red","custom"];
+ if(!allowed.includes(preferences.colorTheme))preferences.colorTheme="black";
+ const palette=preferences.colorTheme;
+ if(["blue","green","red","custom"].includes(palette)&&!powerActive()){preferences.colorTheme="black";preferences.themeReverse=false;savePreferences()}
+ document.body.classList.add("palette-"+preferences.colorTheme);
+ if(palette==="custom")document.documentElement.style.setProperty("--custom-power-color",preferences.customColor||"#7257d9");
+ if(preferences.themeReverse&&powerActive())document.body.classList.add("theme-reverse");
 }
-function setPalette(v){preferences.colorTheme=v;savePreferences();applyTheme();renderSettings()}
-function setReverseTheme(v){preferences.themeReverse=!!v;savePreferences();applyTheme()}
-function changeTheme(v){preferences.colorTheme=null;preferences.theme=v;savePreferences();applyTheme();toast("Theme updated")}
-const systemThemeQuery=window.matchMedia("(prefers-color-scheme: light)");
-systemThemeQuery.addEventListener?.("change",()=>{if(preferences.theme==="system"&&!preferences.colorTheme)applyTheme()});
+function setPalette(v){
+ if(!["black","white","blue","green","red","custom"].includes(v))return;
+ if(["blue","green","red","custom"].includes(v)&&!powerActive()){showPowerTrialModal();return}
+ preferences.colorTheme=v;preferences.themeReverse=false;savePreferences();applyTheme();renderSettings();
+}
+function setReverseTheme(){
+ if(!powerActive()){showPowerTrialModal();return}
+ preferences.themeReverse=!preferences.themeReverse;savePreferences();applyTheme();renderSettings();
+}
+function setMonoTheme(){if(!powerActive()){showPowerTrialModal();return}setPalette("red")}
+function setCustomColor(value){if(!powerActive()){showPowerTrialModal();return}if(!/^#[0-9a-fA-F]{6}$/.test(value))return;preferences.customColor=value;preferences.colorTheme="custom";preferences.themeReverse=false;savePreferences();applyTheme();renderSettings()}
 
 /* ADMIN */
 function handleSettingsClick(){
@@ -393,24 +564,24 @@ function renderAdminPanel(){
  document.getElementById("pageView").innerHTML=`
  <h2>Admin Panel</h2><div class="page-sub">Manage daily message limits.</div>
  <div class="stats-grid">
- <div class="stat-card"><div class="stat-label">Messages used today</div><div class="stat-value">${count}/9</div></div>
+ <div class="stat-card"><div class="stat-label">Messages used today</div><div class="stat-value">${count}/${dailyMessageLimit()}</div></div>
  <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,9-count)}</div></div></div>
  <div class="setting-card"><h3>Set daily usage</h3><p>Set the number of messages already used today.</p>
  <input class="setting-input" id="adminUsage" type="number" min="0" max="9" value="${count}">
  <button class="primary-btn" onclick="adminSetUsage()">Save usage</button></div>
  <div class="setting-card"><h3>Reset daily limit</h3><button class="primary-btn" onclick="adminResetUsage()">Clear daily limit</button></div>
  <div class="setting-card"><h3>Admin session</h3><button class="danger-btn" onclick="adminLogout()">Lock Admin Panel</button></div>
- <div class="setting-card"><h3>Daily limit configuration</h3><p>Green: 0–3 · Yellow: 4–6 · Red: 7–9.</p></div>`;
+ <div class="setting-card"><h3>Daily limit configuration</h3><p>Green: first third of your allowance · Yellow: middle third · Red: final third.</p></div>`;
  renderIcons();
 }
 function adminSetUsage(){
  if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
  const n=Number(document.getElementById("adminUsage")?.value);
- if(!Number.isInteger(n)||n<0||n>9){toast("Enter a number between 0 and 9");return}
+ if(!Number.isInteger(n)||n<0||n>dailyMessageLimit()){toast(`Enter a number between 0 and ${dailyMessageLimit()}`);return}
  getDailyUsage();usage.builtin=n;usage.custom=0;saveUsage();updateLimitIndicator();renderAdminPanel();toast("Daily usage updated");
 }
 function adminResetUsage(){
- if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"||!confirm("Reset today's usage to 0/9?"))return;
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"||!confirm("Reset today's usage to 0/${dailyMessageLimit()}?"))return;
  getDailyUsage();usage.builtin=0;usage.custom=0;saveUsage();limitNoticeDismissed=false;updateLimitIndicator();renderAdminPanel();toast("Daily limit cleared");
 }
 function adminLogout(){sessionStorage.removeItem(ADMIN_UNLOCKED_KEY);toast("Admin panel locked");showAdmin()}
@@ -433,13 +604,13 @@ function createChat(keepResearch=false){
  draftChat={id:uid(),title:"New Chat",messages:[],createdAt:Date.now(),pinned:false,locked:false};
  currentChatId=draftChat.id;researchMode=keepResearch?researchMode:false;
  updateResearchButton();showPage("chat");renderChatList();renderMessages();
- document.getElementById("topTitle").textContent="New Chat";document.getElementById("prompt").focus();
+ document.getElementById("topTitle").textContent="New Chat";syncDocumentTitle("chat");document.getElementById("prompt").focus();
 }
 function selectChat(id){
  const chat=chats.find(c=>c.id===id);if(!chat)return;
  draftChat=null;currentChatId=id;researchMode=false;updateResearchButton();
  showPage("chat");renderChatList();renderMessages();
- document.getElementById("topTitle").textContent=chat.title||"New Chat";closeSidebar();
+ document.getElementById("topTitle").textContent=chat.title||"New Chat";syncDocumentTitle("chat");closeSidebar();
 }
 function toggleChatSearch(){
  chatSearchOpen=!chatSearchOpen;renderChatList();
@@ -474,7 +645,7 @@ function makeChatButton(chat){
  const name=document.createElement("span");name.className="chat-name";name.textContent=chat.title||"New Chat";b.appendChild(name);
  b.addEventListener("pointerdown",()=>{
   clearTimeout(longPressTimer);
-  longPressTimer=setTimeout(()=>{suppressChatClick=true;openChatContext(chat.id,b)},750);
+  longPressTimer=setTimeout(()=>{suppressChatClick=true;openChatContext(chat.id,b)},1200);
  });
  ["pointerup","pointerleave","pointercancel","pointermove"].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(longPressTimer)));
  b.addEventListener("click",()=>{if(suppressChatClick){suppressChatClick=false;return}selectChat(chat.id)});
@@ -504,36 +675,53 @@ function openChatContext(id,anchor){
 function outsideContext(e){if(contextMenu&&!contextMenu.contains(e.target))closeChatContext()}
 function closeChatContext(){if(contextMenu){contextMenu.remove();contextMenu=null}}
 function renameChat(id){
- const chat=chats.find(c=>c.id===id);if(!chat)return;
- const name=prompt("Enter a new chat name:",chat.title||"New Chat");
- if(name===null)return;
- if(!name.trim()){toast("Chat name cannot be empty");return}
- chat.title=name.trim().slice(0,60);saveChats();renderChatList();
- if(id===currentChatId)document.getElementById("topTitle").textContent=chat.title;
- toast("Chat renamed");
+ const chat=(draftChat&&draftChat.id===id)?draftChat:chats.find(c=>c.id===id);if(!chat)return;
+ document.getElementById("renameModalBackdrop")?.remove();
+ const wrap=document.createElement("div");wrap.id="renameModalBackdrop";wrap.className="power-modal-backdrop";
+ const current=chat.title||"New Chat";
+ wrap.innerHTML=`<section class="power-modal rename-modal" role="dialog" aria-modal="true"><div class="power-modal-mark"><i data-lucide="pencil"></i></div><h2>Rename chat</h2><div class="power-modal-copy"><p>Set a custom name for your chat so you can find it easily!</p><p class="rename-preview">The name <strong id="renameOldName"></strong> will be changed to: <strong id="renameNewPreview">...</strong></p><input id="renameChatInput" class="setting-input" maxlength="30" placeholder="Enter chat name" autocomplete="off"></div><div class="power-modal-actions"><button class="power-modal-secondary" id="renameCancel">Cancel</button><button class="power-modal-primary" id="renameSave">Save name</button></div></section>`;
+ document.body.appendChild(wrap);
+ const input=wrap.querySelector("#renameChatInput");wrap.querySelector("#renameOldName").textContent=current;wrap.querySelector("#renameNewPreview").textContent="...";
+ input.value=current;input.focus();input.select();
+ input.addEventListener("input",()=>wrap.querySelector("#renameNewPreview").textContent=input.value.trim()||"..."); 
+ wrap.querySelector("#renameCancel").onclick=()=>wrap.remove();
+ wrap.querySelector("#renameSave").onclick=()=>{
+  const target=(draftChat&&draftChat.id===id)?draftChat:chats.find(c=>c.id===id);
+  const clean=input.value.trim().replace(/\s+/g," ").slice(0,30);
+  if(!target||!clean){toast("Please enter a chat name.");input.focus();return}
+  target.title=clean;
+  if(target.messages?.length){if(!chats.some(c=>c.id===id))chats.unshift(target);if(draftChat?.id===id)draftChat=null;saveChats()}
+  renderChatList();if(id===currentChatId){document.getElementById("topTitle").textContent=clean;syncDocumentTitle("chat")}
+  wrap.remove();toast("Chat renamed");
+ };
+ wrap.addEventListener("click",e=>{if(e.target===wrap)wrap.remove()});renderIcons();
 }
 function renameCurrentChat(){
  const chat=getCurrentChat();
- if(!chat||draftChat){toast("Send a message before renaming this chat");return}
+ if(!chat){toast("Select a chat first");return}
  renameChat(chat.id);
 }
 function togglePin(id){
  const c=chats.find(x=>x.id===id);if(!c)return;
  if(c.pinned)c.pinned=false;
  else{
-  if(chats.filter(x=>x.pinned).length>=3){toast("You can pin up to 3 chats.");return}
+  const pinned=chats.filter(x=>x.pinned).length;
+  if(pinned>=powerPinLimit()){
+   if(!powerTrialActive())showPowerPinPrompt();else toast("You can pin up to 5 chats with Bubble POWER.");
+   return;
+  }
   c.pinned=true;
  }
  saveChats();renderChatList();toast(c.pinned?"Chat pinned":"Chat unpinned");
 }
 function deleteChat(id){
- if(!confirm("Delete this chat? This cannot be undone."))return;
- chats=chats.filter(c=>c.id!==id);saveChats();
- if(currentChatId===id){
-  draftChat=null;currentChatId=null;
-  if(chats.length)selectChat(chats[0].id);else createChat();
- }else renderChatList();
- toast("Chat deleted");
+ const chat=chats.find(c=>c.id===id)||(draftChat?.id===id?draftChat:null);if(!chat)return;
+ showPowerModal("Delete this chat?",`<p>This will permanently delete <strong>${escapeHTML(chat.title||"New Chat")}</strong> from this browser.</p>`,[{label:"Cancel"},{label:"Delete chat",primary:true,action:()=>{
+  chats=chats.filter(c=>c.id!==id);if(draftChat?.id===id)draftChat=null;saveChats();
+  if(currentChatId===id){currentChatId=null;if(chats.length)selectChat(chats[0].id);else createChat()}
+  else renderChatList();
+  toast("Chat deleted");
+ }}]);
 }
 function deleteAllChats(){
  if(!confirm("Delete all chats? This cannot be undone."))return;
@@ -562,7 +750,7 @@ function renderChatTitle(){
   chat.title=first.content.slice(0,34)+(first.content.length>34?"…":"");
   document.getElementById("topTitle").textContent=chat.title;
  }
- commitDraftChat();saveChats();renderChatList();
+ syncDocumentTitle("chat");commitDraftChat();saveChats();renderChatList();
 }
 function renderMarkdown(input){
  let source=String(input||""),codes=[],images=[];
@@ -667,29 +855,29 @@ function getDailyUsage(){
  return usage;
 }
 function getTotalUsage(){const u=getDailyUsage();return u.builtin+u.custom}
-function getLimitColorClass(n){return n<=3?"limit-green":n<=6?"limit-yellow":"limit-red"}
+function getLimitColorClass(n){const limit=dailyMessageLimit();return n<=Math.ceil(limit/3)?"limit-green":n<=Math.ceil(limit*2/3)?"limit-yellow":"limit-red"}
 function recordUsage(custom){
  getDailyUsage();if(custom)usage.custom++;else usage.builtin++;
  const today=getLocalDateKey();usage.days[today]=(Number(usage.days[today])||0)+1;
  saveUsage();updateLimitIndicator();if(currentPage==="daily")renderDaily();
 }
 function updateLimitIndicator(){
- const n=getTotalUsage(),percent=Math.min(100,n/9*100),color=getLimitColorClass(n);
+ const n=getTotalUsage(),percent=Math.min(100,n/dailyMessageLimit()*100),color=getLimitColorClass(n);
  const colors={"limit-green":"#35c978","limit-yellow":"#f0c541","limit-red":"#f05252"};
  const circle=document.getElementById("limitCircle");
  circle.classList.remove("limit-green","limit-yellow","limit-red");circle.classList.add(color);
  circle.style.background=`conic-gradient(${colors[color]} ${percent}%,#29293a ${percent}%)`;
- document.getElementById("limitCircleText").textContent=`${n}/9`;
- document.getElementById("sendBtn").disabled=n>=9||isGenerating;
+ document.getElementById("limitCircleText").textContent=`${n}/${dailyMessageLimit()}`;
+ document.getElementById("sendBtn").disabled=n>=dailyMessageLimit()||isGenerating;
  const notice=document.getElementById("limitNotice");
- notice.style.display=n>=9&&!limitNoticeDismissed?"flex":"none";
+ notice.style.display=n>=dailyMessageLimit()&&!limitNoticeDismissed?"flex":"none";
 }
 function dismissLimitNotice(){limitNoticeDismissed=true;document.getElementById("limitNotice").style.display="none"}
 function toggleLimitPopover(){
  if(limitPopover){closeLimitPopover();return}
- const n=getTotalUsage(),pct=Math.min(100,Math.round(n/9*100)),remaining=Math.max(0,9-n);
+ const n=getTotalUsage(),pct=Math.min(100,Math.round(n/dailyMessageLimit()*100)),remaining=Math.max(0,dailyMessageLimit()-n);
  const p=document.createElement("div");p.className="limit-popover";
- p.innerHTML=`<div class="donut" style="background:conic-gradient(#438cff ${pct}%,white ${pct}% 100%)"><strong>${pct}%</strong></div><p><b>${n}/9</b> messages used</p><p>${remaining} messages remaining today</p>`;
+ p.innerHTML=`<div class="donut" style="background:conic-gradient(#438cff ${pct}%,white ${pct}% 100%)"><strong>${pct}%</strong></div><p><b>${n}/${dailyMessageLimit()}</b> messages used</p><p>${remaining} messages remaining today</p>`;
  document.getElementById("composer").appendChild(p);limitPopover=p;
  setTimeout(()=>document.addEventListener("click",limitOutside,{once:true}),0);
 }
@@ -703,7 +891,7 @@ async function sendMessage(){
  const message=prompt.value.trim();if(!message)return;
  if(message.length>250){toast("Maximum message length is 250 characters.");return}
  getDailyUsage();
- if(getTotalUsage()>=9){limitNoticeDismissed=false;updateLimitIndicator();toast("Daily message limit reached. Try again tomorrow.");return}
+ if(getTotalUsage()>=dailyMessageLimit()){limitNoticeDismissed=false;updateLimitIndicator();toast("Daily message limit reached. Try again tomorrow.");return}
  const customKey=sessionStorage.getItem(KEY_STORAGE)||"";
  if(!getCurrentChat())createChat(true);
  if(draftChat)commitDraftChat();
@@ -715,7 +903,10 @@ async function sendMessage(){
  isGenerating=true;updateLimitIndicator();
  const assistantRow=addMessageElement("assistant","");let answer="";
  try{
-  const history=chat.messages.slice(-40).map(m=>({role:m.role,content:m.content}));
+  const history=[
+   {role:"system",content:"Bubble AI product information: If the user asks what Bubble POWER is, explain clearly that Bubble POWER is a planned optional subscription for Bubble AI. Planned benefits: 15 messages per day instead of 9, access to a newer AI model when available, premium gradient themes (blue-purple, blue-green, red-black and custom HEX), browser-native Text to Speech (Beta), and pinning up to five chats instead of three. POWER includes 15 messages per day instead of 9. The regular free themes remain BLACK and WHITE. The subscription price has not been announced and the subscription is marked Coming Soon. The one-time FREE TRAIL shown in the current interface is a local demo lasting 30 days for 0 zł; it is not a paid checkout or a recurring billing agreement. The app can show a reminder two days before expiry when the user visits or keeps the page open. Do not claim that a real payment, account-wide entitlement, email or push notification exists."},
+   ...chat.messages.slice(-40).map(m=>({role:m.role,content:m.content}))
+  ];
   const headers={"Content-Type":"application/json"};if(customKey)headers["x-groq-api-key"]=customKey;
   const response=await fetch("/api/chat",{method:"POST",headers,body:JSON.stringify({
    messages:history,mode:researchMode?"research":"chat",userName:preferences.name,ecoLimit:preferences.ecoLimit
@@ -747,7 +938,7 @@ async function sendMessage(){
    }catch{}
   }
   if(!answer)throw new Error("The AI returned an empty response.");
-  finalizeAssistantMessage(assistantRow,answer);chat.messages.push({role:"assistant",content:answer});saveChats();
+  finalizeAssistantMessage(assistantRow,answer);chat.messages.push({role:"assistant",content:answer});saveChats();speakBubbleReply(answer);
  }catch(error){
   const msg="Sorry, something went wrong.\n\n"+(error.message||"Please try again later.");
   updateAssistantMessage(assistantRow,msg);chat.messages.push({role:"assistant",content:msg});saveChats();
@@ -756,11 +947,11 @@ async function sendMessage(){
 
 /* PAGES */
 function showPage(page){
- currentPage=page;
+ currentPage=page;syncDocumentTitle(page);
  const cv=document.getElementById("chatView"),pv=document.getElementById("pageView");
  if(page==="chat"){
   cv.style.display="flex";pv.style.display="none";renderMessages();renderChatList();closeSidebar();updateLimitIndicator();
-  document.getElementById("topTitle").textContent=getCurrentChat()?.title||"New Chat";return;
+  document.getElementById("topTitle").textContent=getCurrentChat()?.title||"New Chat";syncDocumentTitle("chat");return;
  }
  cv.style.display="none";pv.style.display="block";
  if(page==="settings")renderSettings();
@@ -772,16 +963,25 @@ function showPage(page){
 /* SETTINGS */
 function renderSettings(){
  const key=sessionStorage.getItem(KEY_STORAGE)||"";
+ const activeTheme=preferences.colorTheme||"black";
  document.getElementById("topTitle").textContent="Settings";
  document.getElementById("pageView").innerHTML=`
  <h2>Settings</h2><div class="page-sub">Manage your Bubble AI preferences.</div>
- <div class="setting-card"><h3>Color themes</h3><p>Choose a color palette.</p>
+ <div class="setting-card"><h3>Appearance</h3><p>Choose a free theme. Premium gradients are part of Bubble POWER.</p>
  <div class="theme-swatches">
- <button class="theme-swatch ${(preferences.colorTheme||"blue")==="blue"?"selected":""}" style="background:linear-gradient(135deg,#11111b 50%,#8173ed 50%)" title="Dark blue-purple" onclick="setPalette('blue')"></button>
- <button class="theme-swatch ${preferences.colorTheme==="green"?"selected":""}" style="background:linear-gradient(135deg,#071411 50%,#54d6ad 50%)" title="Blue-green" onclick="setPalette('green')"></button>
- <button class="theme-swatch ${preferences.colorTheme==="white"?"selected":""}" style="background:linear-gradient(135deg,#fff 50%,#111 50%)" title="White-black" onclick="setPalette('white')"></button>
+  <button class="theme-option" onclick="setPalette('black')" aria-label="Choose BLACK theme"><span class="theme-swatch black-ball ${activeTheme==='black'&&!preferences.themeReverse?'selected':''}"></span><span>BLACK</span></button>
+  <button class="theme-option" onclick="setPalette('white')" aria-label="Choose WHITE theme"><span class="theme-swatch white-ball ${activeTheme==='white'&&!preferences.themeReverse?'selected':''}"></span><span>WHITE</span></button>
  </div>
- <div class="reverse-row"><span>Reverse theme</span><input class="switch" type="checkbox" ${preferences.themeReverse?"checked":""} onchange="setReverseTheme(this.checked)"></div>
+ <div class="divider" style="height:1px;background:var(--border);margin:16px 0"></div>
+ <h3>Bubble POWER themes <span class="theme-power-tag">POWER</span></h3><p>Premium gradient themes. ${powerActive()?"Your Bubble POWER access is active.":getPowerTrial()?.canceled?"CANCELED — You can comeback and continue free trail.":"Locked until you start your free trail."}</p>
+ <div class="theme-swatches">
+  <button class="theme-option" onclick="${powerActive()?"setPalette('blue')":"showPowerTrialModal()"}"><span class="theme-swatch power-blue ${activeTheme==='blue'?'selected':''} ${powerActive()?"":"locked-ball"}">${powerActive()?"":"<i data-lucide='lock'></i>"}</span><span>Blue-purple</span></button>
+  <button class="theme-option" onclick="${powerActive()?"setPalette('green')":"showPowerTrialModal()"}"><span class="theme-swatch power-green ${activeTheme==='green'?'selected':''} ${powerActive()?"":"locked-ball"}">${powerActive()?"":"<i data-lucide='lock'></i>"}</span><span>Blue-green</span></button>
+  <button class="theme-option" onclick="${powerActive()?"setMonoTheme()":"showPowerTrialModal()"}"><span class="theme-swatch power-mono ${activeTheme==='red'?'selected':''} ${powerActive()?"":"locked-ball"}">${powerActive()?"":"<i data-lucide='lock'></i>"}</span><span>Red-black</span></button>
+  <button class="theme-option" onclick="${powerActive()?'setPalette(\'custom\')':'showPowerTrialModal()'}"><span class="theme-swatch power-custom ${activeTheme==='custom'?'selected':''} ${powerActive()?'':'locked-ball'}">${powerActive()?"":"<i data-lucide='lock'></i>"}</span><span>Custom</span></button>
+ </div>
+ <div class="custom-color-row"><label for="powerCustomColor">Custom HEX color <span class="theme-power-tag">POWER</span></label><input id="powerCustomColor" type="color" value="${escapeHTML(preferences.customColor||"#7257d9")}" ${powerActive()?"":"disabled"} onchange="setCustomColor(this.value)"></div>
+ <div class="reverse-row"><span>Swap menu and background <span class="theme-power-tag">POWER</span></span><button class="danger-btn" onclick="${powerActive()?"setReverseTheme()":"showPowerTrialModal()"}">${powerActive()?(preferences.themeReverse?"Reverse on":"Reverse off"):"🔒 Locked"}</button></div>
  </div>
  <div class="setting-card"><h3>Your name</h3><p>Bubble AI can use your name in conversations and greetings.</p>
  <input class="setting-input" id="userName" maxlength="30" placeholder="Enter your name" value="${escapeHTML(preferences.name)}">
@@ -789,26 +989,99 @@ function renderSettings(){
  <div class="setting-card"><div class="setting-row"><div><h3>ECO Limit</h3><p>Reduce input tokens by sending less conversation history and shortening AI responses.</p></div>
  <input class="switch eco-switch" id="ecoSwitch" type="checkbox" ${preferences.ecoLimit?"checked":""} onchange="toggleEcoLimit(this.checked)"></div>
  <p id="ecoStatus" style="margin-top:10px">${preferences.ecoLimit?"ECO Limit is enabled.":"ECO Limit is disabled."}</p></div>
+ <div class="setting-card"><div class="setting-row"><div><h3>TTS (BETA) <span class="theme-power-tag">POWER</span></h3><p>Every Bubble AI reply can be read aloud using your browser's built-in voices. Audio is not generated by Groq.</p></div><input class="switch" id="ttsSwitch" type="checkbox" ${preferences.ttsEnabled?"checked":""} ${powerActive()?"":"disabled"} onchange="toggleTTS(this.checked)"></div>
+ <label class="setting-label" for="ttsLang">Language</label><select class="setting-input" id="ttsLang" ${powerActive()?"":"disabled"} onchange="updateTTSOptions()"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="pl-PL">Polski</option><option value="de-DE">Deutsch</option><option value="fr-FR">Français</option><option value="es-ES">Español</option></select>
+ <label class="setting-label" for="ttsVoice">Voice</label><select class="setting-input" id="ttsVoice" ${powerActive()?"":"disabled"} onchange="updateTTSOptions()"><option value="">Default voice</option></select><button class="primary-btn" onclick="previewTTS()" ${powerActive()?"":"disabled"}>Preview voice</button></div>
  <div class="setting-card"><h3>Groq API Key</h3><p>Your custom key is stored only in this browser session.</p>
- <input class="setting-input" id="customKey" type="password" placeholder="gsk_..." value="${escapeHTML(key)}" autocomplete="off">
+ <input class="setting-input" id="customKey" type="password" placeholder="Enter your Groq API key" value="${escapeHTML(key)}" autocomplete="off">
  <button class="primary-btn" onclick="saveCustomKey()">Save API Key</button>
  <button class="danger-btn" onclick="removeCustomKey()">Remove Key</button></div>
  <div class="setting-card"><h3>Chat history</h3><p>Delete all locally saved conversations.</p><button class="danger-btn" onclick="deleteAllChats()">Delete all chats</button></div>
- <div class="setting-card power-card"><h3 class="power-title">✦ Bubble POWER</h3>
- <p class="power-tag">The upgraded Bubble AI experience</p>
- <p>Planned subscription features:</p>
- <p>✦ More daily messages<br>✦ Additional AI model (if available)<br>✦ Custom background themes<br>✦ Pin up to 5 chats</p>
- <p class="power-tag">Price: Soon</p><button class="primary-btn" onclick="toast('Bubble POWER is coming soon.')">Coming soon</button></div>
- <div class="setting-card"><h3>About</h3><p><strong>Bubble AI</strong><br>Version 3.7<br>Research API v1.1</p>
- <p>Powered by Groq. Chat history and preferences are stored locally in this browser.</p></div>`;
+ <section class="setting-card power-card ${getPowerTrial()?.canceled?'trial-canceled':''}" aria-label="Bubble POWER subscription">
+  <div class="power-card-head">
+   <div class="power-brand"><div class="power-mark"><i data-lucide="sparkles"></i></div><div><h3 class="power-title">Bubble POWER</h3><div class="power-subtitle">More room to create. More ways to make Bubble yours.</div></div></div>
+   <span class="power-badge">${getPowerTrial()?.canceled?'CANCELED':'COMING SOON'}</span>
+  </div>
+  <div class="power-body">
+   <p class="power-intro">An optional upgrade for people who want more from their everyday AI workspace.</p>
+   <div class="power-features">
+    <div class="power-feature"><div class="power-feature-icon"><i data-lucide="messages-square"></i></div><span>15 messages per day<small>Instead of 9 on the free plan</small></span></div>
+    <div class="power-feature"><div class="power-feature-icon"><i data-lucide="brain-circuit"></i></div><span>Additional AI model<small>When a suitable model is available</small></span></div>
+    <div class="power-feature"><div class="power-feature-icon"><i data-lucide="palette"></i></div><span>Premium themes<small>Three extra background styles</small></span></div>
+    <div class="power-feature"><div class="power-feature-icon"><i data-lucide="pin"></i></div><span>5 pinned chats<small>Free plan includes up to 3</small></span></div><div class="power-feature"><div class="power-feature-icon"><i data-lucide="volume-2"></i></div><span>Text to Speech (Beta)<small>Browser voice playback for Bubble replies</small></span></div>
+   </div>
+   <div class="power-footer"><div><div class="power-price-label">Subscription price</div><div class="power-price">To be announced</div></div><div class="power-actions"><span class="power-badge">${getPowerTrial()?.canceled?'CANCELED':'COMING SOON'}</span><button class="power-trial-btn" onclick="showPowerTrialModal()">${powerTrialActive()?'TRIAL INFO':getPowerTrial()?.canceled?'CONTINUE TRIAL':'FREE TRAIL'}</button></div></div>
+   ${localStorage.getItem(POWER_ACTIVE_KEY)==="true"?'<button class="danger-btn" style="margin-top:14px" onclick="confirmCancelPowerMembership()">Cancel Bubble POWER subscription</button>':""}
+  </div>
+ </section>
+ <div class="setting-card"><h3>About</h3><p><strong>Bubble AI</strong><br>v3.7<br>Research API v1.1</p>
+ <p>AI chat powered by Groq. Includes chat search, chat pinning, daily usage tracking and ECO Limit.</p>
+ <p style="margin-bottom:0">Your chat history and preferences are stored locally in this browser.</p></div>`;
+ renderIcons();initTTSSettings();
+}
+function showPowerModal(title,body,buttons){
+ document.getElementById("powerModalBackdrop")?.remove();
+ const wrap=document.createElement("div");wrap.id="powerModalBackdrop";wrap.className="power-modal-backdrop";
+ wrap.innerHTML=`<section class="power-modal" role="dialog" aria-modal="true"><div class="power-modal-mark"><i data-lucide="zap"></i></div><h2>${title}</h2><div class="power-modal-copy">${body}</div><div class="power-modal-actions">${buttons.map((b,i)=>`<button class="${b.primary?"power-modal-primary":"power-modal-secondary"}" data-action="${i}">${b.label}</button>`).join("")}</div></section>`;
+ wrap.addEventListener("click",e=>{if(e.target===wrap)wrap.remove()});
+ buttons.forEach((b,i)=>{wrap.querySelector(`[data-action="${i}"]`).addEventListener("click",()=>{wrap.remove();b.action?.()})});
+ document.body.appendChild(wrap);renderIcons();
+}
+function showPowerTrialModal(){
+ const existing=getPowerTrial();
+ if(existing?.claimed&&!existing.canceled&&powerTrialActive()){
+  const remaining=Math.max(0,existing.endsAt-Date.now());
+  showPowerModal("Your Bubble POWER free trail",`<p>Your free trail is active and ends on <strong>${new Date(existing.endsAt).toLocaleString()}</strong>.</p><p>Time remaining: <strong>${Math.ceil(remaining/86400000)} days</strong>.</p><p>You can pause the trial now. The unused days will remain available when you resume it.</p>`,[{label:"Close"},{label:"Cancel Free Trail",primary:true,action:confirmCancelPowerTrial}]);return;
+ }
+ if(existing?.claimed&&existing.canceled){
+  const days=Math.ceil((existing.remainingMs||0)/86400000);
+  showPowerModal("Bubble POWER — trial paused",`<p>Your trial is <strong>canceled</strong> and has <strong>${days} days</strong> remaining.</p><p>Continue the free trail to use the remaining days. No days are lost while it is paused.</p>`,[{label:"Close"},{label:"Continue Free Trail",primary:true,action:resumePowerTrial}]);return;
+ }
+ if(existing?.claimed){showPowerModal("Your free trail has already ended",`<p>The one-time 30-day free trail has already been used.</p>`,[{label:"Close",primary:true}]);return;}
+ showPowerModal("Try Bubble POWER for free",`<p>Get one month of Bubble POWER for <strong>0 zł</strong>.</p><ul><li>More messages</li><li>New AI model, when available</li><li>Premium gradient themes</li><li>Pin up to five chats</li></ul><p>We will show a reminder two days before your free trail ends. You can pause it and resume later with the remaining days.</p><p>No payment is collected by this demo.</p>`,[{label:"Not now"},{label:"Start free trail",primary:true,action:()=>startPowerTrial()}]);
+}
+function confirmCancelPowerTrial(){showPowerModal("Are you sure?",`<p>Canceling pauses your FREE TRAIL. The days you have not used will stay saved.</p><p>You can come back later and continue with the remaining days.</p>`,[{label:"Keep my trial"},{label:"Yes, cancel",primary:true,action:cancelPowerTrial}]);}
+function cancelPowerTrial(){const t=getPowerTrial();if(!t||!powerTrialActive())return;t.remainingMs=Math.max(0,t.endsAt-Date.now());t.canceled=true;t.endsAt=null;localStorage.setItem(POWER_TRIAL_KEY,JSON.stringify(t));if(["blue","green","red","custom"].includes(preferences.colorTheme)){preferences.colorTheme="black";preferences.themeReverse=false;savePreferences()}applyTheme();renderSettings();toast("FREE TRAIL paused. Your remaining days are saved.");}
+function resumePowerTrial(){const t=getPowerTrial();if(!t?.canceled||!t.remainingMs)return;t.canceled=false;t.startedAt=Date.now();t.endsAt=Date.now()+t.remainingMs;t.remainingMs=0;t.reminderShown=false;localStorage.setItem(POWER_TRIAL_KEY,JSON.stringify(t));applyTheme();renderSettings();toast("Your Bubble POWER free trail has resumed.");}
+function startPowerTrial(){
+ if(getPowerTrial()?.claimed){toast("Your free trail has already been used.");return}
+ const startedAt=Date.now(),endsAt=startedAt+30*24*60*60*1000;
+ localStorage.setItem(POWER_TRIAL_KEY,JSON.stringify({claimed:true,startedAt,endsAt,remainingMs:0,canceled:false,reminderShown:false,endedShown:false}));
+ toast("Your Bubble POWER free trail has started!");applyTheme();renderSettings();checkPowerTrial();
+}
+function confirmCancelPowerMembership(){showPowerModal("Cancel Bubble POWER?",`<p>Are you sure you want to cancel your Bubble POWER subscription?</p><p>This local demo does not process real payments. Your access flag will be switched off immediately.</p>`,[{label:"Keep subscription"},{label:"Cancel subscription",primary:true,action:()=>{localStorage.setItem(POWER_ACTIVE_KEY,"false");applyTheme();renderSettings();toast("Subscription canceled.")}}])}
+function showPowerPinPrompt(){
+ showPowerModal("Want to pin up to 5 chats?",`<p>Want to pin up to 5 chats?</p><p>Try POWER our coming subscription that is not that big cost! Try free trail.</p>`,[{label:"Maybe later"},{label:"Try FREE TRAIL",primary:true,action:showPowerTrialModal}]);
+}
+function checkPowerTrial(){
+ const t=getPowerTrial();if(!t?.claimed||t.canceled||!t.endsAt)return;
+ const now=Date.now();
+ if(now>=t.endsAt){
+  if(!t.endedShown){t.endedShown=true;localStorage.setItem(POWER_TRIAL_KEY,JSON.stringify(t));
+   showPowerModal("Your FREE TRAIL has ended!",`<p>Your one-month Bubble POWER free trail has finished.</p><p>Premium themes and the five-chat pin limit are now locked. Your existing chats are safe. Thanks for trying Bubble POWER!</p>`,[{label:"Close"},{label:"Check",primary:true,action:()=>{showPage("settings");setTimeout(()=>document.querySelector(".power-card")?.scrollIntoView({behavior:"smooth",block:"center"}),80)}}]);
+  }
+  if(preferences.themeReverse||["blue","green","red","custom"].includes(preferences.colorTheme)){preferences.colorTheme="black";preferences.themeReverse=false;savePreferences();applyTheme()}
+  return;
+ }
+ const twoDays=2*24*60*60*1000;
+ if(t.endsAt-now<=twoDays&&!t.reminderShown){t.reminderShown=true;localStorage.setItem(POWER_TRIAL_KEY,JSON.stringify(t));showPowerModal("Your free trail ends in 2 days",`<p>Your Bubble POWER free trail is almost over. It ends on <strong>${new Date(t.endsAt).toLocaleDateString()}</strong>.</p><p>After that, premium themes and the five-chat pin limit will be locked. Your chats will remain saved.</p>`,[{label:"Got it",primary:true}])}
 }
 function saveName(){preferences.name=document.getElementById("userName").value.trim().slice(0,30);savePreferences();toast("Name saved");renderSettings()}
 function toggleEcoLimit(value){
  preferences.ecoLimit=!!value;savePreferences();
- const status=document.getElementById("ecoStatus");
+ const status=document.getElementById("ecoStatus"),sw=document.getElementById("ecoSwitch");
  if(status)status.textContent=value?"ECO Limit is enabled.":"ECO Limit is disabled.";
- const sw=document.getElementById("ecoSwitch");
- if(sw){sw.classList.remove("eco-growing");if(value){void sw.offsetWidth;sw.classList.add("eco-growing");setTimeout(()=>sw.classList.remove("eco-growing"),3000)}}
+ if(sw){
+  sw.classList.remove("eco-growing","eco-finish");sw.checked=!!value;
+  if(value){
+   let holder=sw.closest(".eco-switch-holder")||sw.parentElement.querySelector(".eco-switch-holder");
+   if(!holder){holder=document.createElement("span");holder.className="eco-switch-holder";holder.style.cssText="position:relative;display:inline-flex;align-items:center";sw.parentElement.insertBefore(holder,sw);holder.appendChild(sw)}
+   const orbit=document.createElement("span");orbit.className="eco-leaf-orbit";
+   ["🍃","🌿","🍃","🌱"].forEach((leaf,i)=>{const el=document.createElement("span");el.className="eco-leaf";el.textContent=leaf;el.style.animationDelay=(i*.12)+"s";orbit.appendChild(el)});
+   holder.appendChild(orbit);
+   setTimeout(()=>{orbit.remove();sw.classList.add("eco-finish")},2400);
+  }else sw.classList.remove("eco-finish");
+ }
  toast(value?"ECO Limit enabled":"ECO Limit disabled");
 }
 function saveCustomKey(){
@@ -820,8 +1093,8 @@ function removeCustomKey(){sessionStorage.removeItem(KEY_STORAGE);toast("Custom 
 /* WEEKLY DAILY PAGE */
 function renderDaily(){
  getDailyUsage();
- const builtin=usage.builtin||0,custom=usage.custom||0,total=builtin+custom;
- const percent=Math.min(100,total/9*100),color=getLimitColorClass(total);
+ const builtin=usage.builtin||0,custom=usage.custom||0,total=builtin+custom,limit=dailyMessageLimit();
+ const percent=Math.min(100,total/limit*100),color=getLimitColorClass(total);
  const today=new Date(),week=[];
  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);const k=getLocalDateKey(d);week.push({date:d,count:Number(usage.days[k])||0})}
  const weeklyTotal=week.reduce((s,d)=>s+d.count,0),average=(weeklyTotal/7).toFixed(1);
@@ -836,14 +1109,29 @@ function renderDaily(){
  document.getElementById("pageView").innerHTML=`
  <h2>Daily Limit</h2><div class="page-sub">Your local usage statistics. Usage is stored in this browser.</div>
  <div class="stats-grid">
- <div class="stat-card"><div class="stat-label">Messages used today</div><div class="stat-value">${total}<span style="font-size:13px;color:var(--muted)"> / 9</span></div><div class="progress"><div class="progress-fill ${color}" style="width:${percent}%"></div></div></div>
- <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,9-total)}</div><div class="stat-label">Resets every day</div></div></div>
+ <div class="stat-card"><div class="stat-label">Messages used today</div><div class="stat-value">${total}<span style="font-size:13px;color:var(--muted)"> / ${limit}</span></div><div class="progress"><div class="progress-fill ${color}" style="width:${percent}%"></div></div></div>
+ <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,limit-total)}</div><div class="stat-label">Resets every day</div></div></div>
  <div class="stats-grid"><div class="stat-card"><div class="stat-label">Messages this week</div><div class="stat-value">${weeklyTotal}</div></div><div class="stat-card"><div class="stat-label">Daily average</div><div class="stat-value">${average}</div></div></div>
- <div class="setting-card"><h3>Usage breakdown</h3><p>Built-in API: ${builtin} · Custom API: ${custom}</p><p>Both counters share the same daily limit of 9 messages.</p></div>
+ <div class="setting-card"><h3>Usage breakdown</h3><p>Built-in API: ${builtin} · Custom API: ${custom}</p><p>Both counters share the same daily limit of ${limit} messages.</p></div>
  <div class="setting-card"><h3>Last 7 days</h3><p>Messages sent on each calendar day.</p><div class="chart">${chart}</div></div>
- <div class="setting-card"><h3>About Daily Limit</h3><p>The daily limit is 9 messages across built-in and custom API keys. Usage is stored locally and resets each day.</p><p>Green: 0–3 · Yellow: 4–6 · Red: 7–9.</p></div>`;
+ <div class="setting-card"><h3>About Daily Limit</h3><p>The daily limit is ${limit} messages across built-in and custom API keys. Usage is stored locally and resets each day.</p><p>Green: first third of your allowance · Yellow: middle third · Red: final third.</p></div>`;
  renderIcons();
 }
+
+
+/* DISPLAY DETECTION + AUTOMATIC SCALING */
+function detectDisplayResolution(){
+ const width=Math.max(320,window.innerWidth||document.documentElement.clientWidth||1280);
+ const height=Math.max(320,window.innerHeight||document.documentElement.clientHeight||800);
+ const dpr=window.devicePixelRatio||1;
+ const scale=Math.min(1.12,Math.max(.82,Math.min(width/1440,height/900)));
+ document.documentElement.style.setProperty("--ui-scale",scale.toFixed(3));
+ document.documentElement.dataset.screen=width<700?"mobile":width<1100?"compact":"desktop";
+ document.documentElement.dataset.resolution=`${Math.round(width*dpr)}x${Math.round(height*dpr)}`;
+}
+window.addEventListener("resize",detectDisplayResolution,{passive:true});
+window.addEventListener("orientationchange",detectDisplayResolution,{passive:true});
+detectDisplayResolution();
 
 /* INITIALIZATION */
 function updateInitialView(){
@@ -854,11 +1142,13 @@ function updateInitialView(){
   draftChat=null;
   if(!currentChatId||!chats.some(c=>c.id===currentChatId))currentChatId=chats[0].id;
  }
- applyTheme();
+ applyTheme();syncDocumentTitle("chat");
  if(sessionStorage.getItem(ADMIN_VISIBLE_KEY)==="true")document.getElementById("adminNav").style.display="flex";
  renderChatList();renderMessages();renderIcons();updateLimitIndicator();
 }
 updateInitialView();
+checkPowerTrial();
+setInterval(checkPowerTrial,60000);
 </script>
 </body>
 </html>
