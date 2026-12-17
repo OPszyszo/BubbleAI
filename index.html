@@ -446,6 +446,7 @@ const CHAT_STORAGE="bubble_chats_v35",USAGE_STORAGE="bubble_usage_v35";
 const KEY_STORAGE="bubble_groq_key",PREF_STORAGE="bubble_preferences_v36";
 const ADMIN_VISIBLE_KEY="bubble_admin_visible",ADMIN_UNLOCKED_KEY="bubble_admin_unlocked";
 const POWER_TRIAL_KEY="bubble_power_trial_v1",POWER_ACTIVE_KEY="bubble_power_subscription_active_v1";
+const ADMIN_POWER_GRANT_KEY="bubble_admin_power_grant_v1";
 const ADMIN_PIN_HASH="2926a2731f4b312c08982cacf8061eb14bf65c1a87cc5d70e864e079c6220731";
 
 let chats=loadChats(),currentChatId=chats[0]?.id||null,draftChat=null;
@@ -479,9 +480,9 @@ function normalizeWeeklyDays(raw){
  return result;
 }
 function pruneWeeklyDays(days){
- const minDate=new Date();minDate.setDate(minDate.getDate()-6);
- const min=getLocalDateKey(minDate),max=getLocalDateKey();
- Object.keys(days).forEach(k=>{if(k<min||k>max)delete days[k]});
+ // Keep manually edited history; the admin can set usage for any past date.
+ const max=getLocalDateKey();
+ Object.keys(days).forEach(k=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(k)||k>max)delete days[k]});
  return days;
 }
 function loadUsage(){
@@ -538,7 +539,10 @@ function escapeHTML(s){
 /* THEME */
 function getPowerTrial(){try{return JSON.parse(localStorage.getItem(POWER_TRIAL_KEY)||"null")}catch{return null}}
 function powerTrialActive(){const t=getPowerTrial();return !!(t&&t.claimed&&!t.canceled&&t.endsAt&&Date.now()<t.endsAt)}
-function powerActive(){return powerTrialActive()||localStorage.getItem(POWER_ACTIVE_KEY)==="true"}
+function adminPowerGrantActive(){
+ try{const grant=JSON.parse(localStorage.getItem(ADMIN_POWER_GRANT_KEY)||"null");return !!(grant&&grant.endsAt>Date.now())}catch{return false}
+}
+function powerActive(){return powerTrialActive()||adminPowerGrantActive()||localStorage.getItem(POWER_ACTIVE_KEY)==="true"}
 function dailyMessageLimit(){return powerActive()?POWER_DAILY_LIMIT:FREE_DAILY_LIMIT}
 function powerPinLimit(){return powerActive()?5:3}
 function applyTheme(){
@@ -600,30 +604,66 @@ function showAdmin(){
 }
 function renderAdminPanel(){
  if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"){showAdmin();return}
- const count=getTotalUsage();
+ getDailyUsage();
+ const count=getTotalUsage(),grant=(()=>{try{return JSON.parse(localStorage.getItem(ADMIN_POWER_GRANT_KEY)||"null")}catch{return null}})();
+ const grantActive=!!(grant&&grant.endsAt>Date.now());
+ const grantStatus=grantActive?`POWER active until ${new Date(grant.endsAt).toLocaleString()}`:"No active admin-granted POWER subscription";
+ const today=getLocalDateKey();
  document.getElementById("topTitle").textContent="Admin Panel";
  document.getElementById("pageView").innerHTML=`
- <h2>Admin Panel</h2><div class="page-sub">Manage daily message limits.</div>
+ <h2>Admin Panel</h2><div class="page-sub">Manage subscriptions and daily message statistics.</div>
  <div class="stats-grid">
  <div class="stat-card"><div class="stat-label">Messages used today</div><div class="stat-value">${count}/${dailyMessageLimit()}</div></div>
- <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,9-count)}</div></div></div>
- <div class="setting-card"><h3>Set daily usage</h3><p>Set the number of messages already used today.</p>
- <input class="setting-input" id="adminUsage" type="number" min="0" max="9" value="${count}">
- <button class="primary-btn" onclick="adminSetUsage()">Save usage</button></div>
- <div class="setting-card"><h3>Reset daily limit</h3><button class="primary-btn" onclick="adminResetUsage()">Clear daily limit</button></div>
+ <div class="stat-card"><div class="stat-label">Remaining messages</div><div class="stat-value">${Math.max(0,dailyMessageLimit()-count)}</div></div></div>
+ <div class="setting-card"><h3>Grant Bubble POWER</h3><p>${grantStatus}. Choose how long the subscription should last.</p>
+ <label class="setting-label" for="adminPowerDays">Subscription duration</label>
+ <select class="setting-input" id="adminPowerDays"><option value="3">3 days</option><option value="7">7 days</option><option value="13">13 days</option><option value="31" selected>31 days</option></select>
+ <button class="primary-btn" onclick="adminGrantPower()">Grant / extend POWER</button>
+ <button class="danger-btn" style="margin-left:6px" onclick="adminRemovePower()">Remove admin POWER</button></div>
+ <div class="setting-card"><h3>Set message usage for a date</h3><p>Choose any past date and set how many messages were used that day. For today, this also updates the active daily counter.</p>
+ <label class="setting-label" for="adminUsageDate">Date</label><input class="setting-input" id="adminUsageDate" type="date" max="${today}" value="${today}" onchange="adminLoadDateUsage()">
+ <label class="setting-label" for="adminUsage">Messages used on selected date</label>
+ <input class="setting-input" id="adminUsage" type="number" min="0" max="10000" value="${count}">
+ <button class="primary-btn" onclick="adminSetUsage()">Save usage for date</button></div>
+ <div class="setting-card"><h3>Reset today's usage</h3><button class="primary-btn" onclick="adminResetUsage()">Clear daily limit</button></div>
  <div class="setting-card"><h3>Admin session</h3><button class="danger-btn" onclick="adminLogout()">Lock Admin Panel</button></div>
  <div class="setting-card"><h3>Daily limit configuration</h3><p>Green: first third of your allowance · Yellow: middle third · Red: final third.</p></div>`;
  renderIcons();
 }
+function adminGrantPower(){
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
+ const days=Number(document.getElementById("adminPowerDays")?.value);
+ if(![3,7,13,31].includes(days)){toast("Choose 3, 7, 13 or 31 days");return}
+ let old=null;try{old=JSON.parse(localStorage.getItem(ADMIN_POWER_GRANT_KEY)||"null")}catch{}
+ const start=Math.max(Date.now(),old&&old.endsAt>Date.now()?old.endsAt:Date.now());
+ const endsAt=start+days*86400000;
+ localStorage.setItem(ADMIN_POWER_GRANT_KEY,JSON.stringify({startedAt:Date.now(),endsAt,daysGranted:days}));
+ applyTheme();updateLimitIndicator();renderAdminPanel();toast(`Bubble POWER granted for ${days} days`);
+}
+function adminRemovePower(){
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
+ localStorage.removeItem(ADMIN_POWER_GRANT_KEY);
+ applyTheme();updateLimitIndicator();renderAdminPanel();toast("Admin-granted POWER removed");
+}
+function adminLoadDateUsage(){
+ const date=document.getElementById("adminUsageDate")?.value;
+ const field=document.getElementById("adminUsage");if(!date||!field)return;
+ getDailyUsage();field.value=date===getLocalDateKey()?getTotalUsage():(Number(usage.days[date])||0);
+}
 function adminSetUsage(){
  if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true")return;
- const n=Number(document.getElementById("adminUsage")?.value);
- if(!Number.isInteger(n)||n<0||n>dailyMessageLimit()){toast(`Enter a number between 0 and ${dailyMessageLimit()}`);return}
- getDailyUsage();usage.builtin=n;usage.custom=0;saveUsage();updateLimitIndicator();renderAdminPanel();toast("Daily usage updated");
+ const date=document.getElementById("adminUsageDate")?.value,n=Number(document.getElementById("adminUsage")?.value);
+ const today=getLocalDateKey();
+ if(!date||date>today){toast("Choose a valid date up to today");return}
+ if(!Number.isInteger(n)||n<0||n>10000){toast("Enter a number between 0 and 10000");return}
+ getDailyUsage();usage.days[date]=n;
+ if(date===today){usage.builtin=n;usage.custom=0}
+ saveUsage();updateLimitIndicator();renderAdminPanel();toast("Daily usage updated");
 }
 function adminResetUsage(){
- if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"||!confirm("Reset today's usage to 0/${dailyMessageLimit()}?"))return;
- getDailyUsage();usage.builtin=0;usage.custom=0;saveUsage();limitNoticeDismissed=false;updateLimitIndicator();renderAdminPanel();toast("Daily limit cleared");
+ if(sessionStorage.getItem(ADMIN_UNLOCKED_KEY)!=="true"||!confirm("Reset today's usage to 0?"))return;
+ getDailyUsage();usage.builtin=0;usage.custom=0;usage.days[getLocalDateKey()]=0;
+ saveUsage();limitNoticeDismissed=false;updateLimitIndicator();renderAdminPanel();toast("Daily limit cleared");
 }
 function adminLogout(){sessionStorage.removeItem(ADMIN_UNLOCKED_KEY);toast("Admin panel locked");showAdmin()}
 
